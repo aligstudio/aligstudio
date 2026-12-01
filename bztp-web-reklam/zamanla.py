@@ -4,7 +4,7 @@
 import json, subprocess, numpy as np, wave
 
 SR = 44100
-LEAD, BREATH, TAIL = 0.6, 0.32, 2.8
+LEAD, BREATH, TAIL = 0.5, 0.0, 2.8
 
 al = json.load(open('ses/hizalama.json', encoding='utf-8'))
 raw = subprocess.check_output(['ffmpeg', '-v', 'error', '-i', 'ses/ses.mp3', '-f', 's16le', '-ac', '1', '-ar', str(SR), '-'])

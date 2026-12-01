@@ -497,7 +497,7 @@ const ENTR = S.map(s => s.s);
 window.renderFrame = (t, dt = 1 / 30) => {
   const c0 = camAt(t);
   let n = 1;
-  if (c0.trans) n = 8; else if (ENTR.some(s => t - s >= 0 && t - s < .9)) n = 3;
+  if (c0.trans) n = 6; else if (ENTR.some(s => t - s >= 0 && t - s < .7)) n = 2;
   if (n === 1) { draw(t); acc.style.display = 'none'; renderCap(t); return n; }
   actx.globalCompositeOperation = 'source-over';
   for (let i = 0; i < n; i++) {

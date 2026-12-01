@@ -5,147 +5,147 @@
   "gain": 0.5
  },
  {
-  "t": 0.48,
+  "t": 0.64,
   "name": "whip",
   "gain": 0.45
  },
  {
-  "t": 2.404,
+  "t": 1.88,
   "name": "whip",
   "gain": 0.45
  },
  {
-  "t": 2.981,
+  "t": 2.52,
   "name": "impact",
   "gain": 0.55
  },
  {
-  "t": 3.995,
+  "t": 3.68,
   "name": "whoosh_fast",
   "gain": 1
  },
  {
-  "t": 11.258,
+  "t": 12.32,
   "name": "whoosh_deep",
   "gain": 1
  },
  {
-  "t": 9.558,
+  "t": 10.62,
   "name": "reverse",
   "gain": 0.45
  },
  {
-  "t": 19.119,
+  "t": 20.43,
   "name": "swipe_glass",
   "gain": 1
  },
  {
-  "t": 24.239,
+  "t": 25.43,
   "name": "whoosh_fast",
   "gain": 1
  },
  {
-  "t": 28.229,
+  "t": 29.78,
   "name": "whoosh_deep",
   "gain": 1
  },
  {
-  "t": 26.529,
+  "t": 28.08,
   "name": "reverse",
   "gain": 0.45
  },
  {
-  "t": 4.895,
+  "t": 4.58,
   "name": "pop",
   "gain": 0.35
  },
  {
-  "t": 7.907,
+  "t": 8.56,
   "name": "pop",
   "gain": 0.55
  },
  {
-  "t": 9.059,
+  "t": 10,
   "name": "tick",
   "gain": 0.5
  },
  {
-  "t": 12.608,
+  "t": 13.67,
   "name": "pop",
   "gain": 0.45
  },
  {
-  "t": 12.958,
+  "t": 14.02,
   "name": "pop",
   "gain": 0.45
  },
  {
-  "t": 13.308,
+  "t": 14.37,
   "name": "pop",
   "gain": 0.45
  },
  {
-  "t": 20.08,
+  "t": 21.9,
   "name": "whip",
   "gain": 0.35
  },
  {
-  "t": 20.916,
+  "t": 22.6,
   "name": "whip",
   "gain": 0.35
  },
  {
-  "t": 23.008,
+  "t": 24.18,
   "name": "pop",
   "gain": 0.5
  },
  {
-  "t": 23.128,
+  "t": 24.3,
   "name": "pop",
   "gain": 0.5
  },
  {
-  "t": 23.248,
+  "t": 24.42,
   "name": "pop",
   "gain": 0.5
  },
  {
-  "t": 25.116,
+  "t": 26.62,
   "name": "whip",
   "gain": 0.35
  },
  {
-  "t": 25.592,
+  "t": 27.1,
   "name": "whip",
   "gain": 0.35
  },
  {
-  "t": 26.335,
+  "t": 27.8,
   "name": "whip",
   "gain": 0.35
  },
  {
-  "t": 25.739,
+  "t": 26.93,
   "name": "click",
   "gain": 0.9
  },
  {
-  "t": 25.739,
+  "t": 26.93,
   "name": "glitch",
   "gain": 0.25
  },
  {
-  "t": 28.429,
+  "t": 29.98,
   "name": "whoosh_deep",
   "gain": 0.5
  },
  {
-  "t": 29.379,
+  "t": 30.93,
   "name": "impact",
   "gain": 0.9
  },
  {
-  "t": 29.629,
+  "t": 31.18,
   "name": "logo_shimmer",
   "gain": 0.7
  }
