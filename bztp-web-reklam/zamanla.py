@@ -43,6 +43,11 @@ N = int(total * SR); T = np.arange(N) / SR
 voice = np.zeros(N, np.float32)
 i0 = int(LEAD * SR); voice[i0:i0 + len(voice_core)] = voice_core[:N - i0]
 
+# saf seslendirme kanalı (miks.py kullanır)
+with wave.open('ses_ham.wav', 'wb') as w:
+    w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR)
+    w.writeframes((np.clip(voice, -1, 1) * 32767).astype(np.int16).tobytes())
+
 # --- müzik: 112 BPM, modern/pozitif (C - G - Am - F), pluck arpej + pad + kick
 BPM = 112; beat = 60 / BPM; bar = 4 * beat
 hz = lambda m: 440 * 2 ** ((m - 69) / 12)
