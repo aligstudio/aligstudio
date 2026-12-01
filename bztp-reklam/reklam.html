@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>BZTP Software Reklam</title>
+<script src="timeline.js"></script>
+<style>
+  :root { --bg: #090a12; --blue: #38bdf8; --violet: #7c5cf5; --indigo: #5b6cf0; --red: #f03e2f;
+          --text: #f2f4fa; --muted: #94a3b8; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--bg); }
+  body { font-family: "Inter", "DejaVu Sans", sans-serif; color: var(--text); }
+  #stage { position: absolute; inset: 0; overflow: hidden; }
+  .abs { position: absolute; }
+  .scene { position: absolute; inset: 0; opacity: 0; will-change: transform, opacity; }
+  .grad { background: linear-gradient(100deg, var(--blue), var(--violet)); -webkit-background-clip: text;
+          background-clip: text; color: transparent; }
+  .center { left: 0; right: 0; text-align: center; }
+
+  /* arka plan */
+  #blobA, #blobB { position: absolute; width: 1100px; height: 1100px; border-radius: 50%; filter: blur(60px); }
+  #blobA { background: radial-gradient(circle, rgba(56,189,248,.30), transparent 65%); }
+  #blobB { background: radial-gradient(circle, rgba(124,92,245,.34), transparent 65%); }
+  #grid { position: absolute; inset: 0; opacity: .5;
+    background-image: linear-gradient(rgba(148,163,184,.07) 2px, transparent 2px), linear-gradient(90deg, rgba(148,163,184,.07) 2px, transparent 2px);
+    background-size: 90px 90px; }
+
+  /* altyazı */
+  #sub { position: absolute; left: 70px; right: 70px; top: 1600px; text-align: center; font-size: 50px; font-weight: 800;
+    line-height: 1.25; text-shadow: 0 4px 18px rgba(0,0,0,.9); }
+  #sub span { display: inline-block; margin: 0 7px; transition: none; }
+  #sub .on { color: var(--blue); }
+  #handle { position: absolute; top: 1830px; left: 0; right: 0; text-align: center; font-size: 30px; font-weight: 700;
+    color: rgba(242,244,250,.55); letter-spacing: 2px; }
+
+  /* sahne 0 */
+  #hookTxt { top: 330px; font-size: 92px; font-weight: 900; line-height: 1.1; letter-spacing: -1px; }
+  #hookTxt2 { top: 560px; font-size: 92px; font-weight: 900; color: var(--red); }
+  #phone0 { left: 290px; top: 760px; width: 500px; height: 780px; border-radius: 64px; border: 10px solid #20243a;
+    background: #10121f; overflow: hidden; }
+  .search { margin: 70px 34px 0; height: 76px; border-radius: 38px; background: #1b1f33; display: flex; align-items: center;
+    padding: 0 28px; font-size: 30px; color: var(--muted); gap: 16px; }
+  .res { margin: 28px 34px 0; height: 120px; border-radius: 24px; background: #171a2c; }
+  #notfound { position: absolute; left: 0; right: 0; top: 330px; text-align: center; font-size: 30px; font-weight: 700; color: var(--muted); }
+
+  /* sahne 1 logo */
+  #logoWrap { left: 270px; top: 430px; width: 540px; height: 643px; }
+  #logoImg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #logoGlow { position: absolute; left: -200px; top: -200px; right: -200px; bottom: -200px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(91,108,240,.55), transparent 60%); }
+  #brand { top: 1150px; font-size: 104px; font-weight: 900; letter-spacing: 6px; white-space: nowrap; }
+  #brand span { display: inline-block; }
+  #kicker { top: 1290px; font-size: 32px; font-weight: 800; letter-spacing: 6px; color: #a5b4fc; }
+  #tagline { top: 1350px; font-size: 40px; font-weight: 700; color: #cbd5e1; }
+
+  /* sahne 2 hizmetler */
+  .h2 { top: 250px; font-size: 76px; font-weight: 900; }
+  .eyebrow { top: 190px; font-size: 30px; font-weight: 800; letter-spacing: 8px; color: var(--blue); }
+  .svc { position: absolute; width: 450px; height: 360px; border-radius: 40px; padding: 44px 40px;
+    background: linear-gradient(160deg, rgba(30,35,62,.92), rgba(16,18,33,.92));
+    border: 3px solid rgba(124,92,245,.35); box-shadow: 0 30px 60px rgba(0,0,0,.35); }
+  .svc.lit { border-color: var(--blue); box-shadow: 0 0 60px rgba(56,189,248,.35), 0 30px 60px rgba(0,0,0,.35); }
+  .svc .ic { width: 150px; height: 150px; }
+  .svc .nm { margin-top: 26px; font-size: 38px; white-space: nowrap; font-weight: 900; line-height: 1.1; }
+  .svc .ds { margin-top: 10px; font-size: 24px; font-weight: 600; color: var(--muted); }
+
+  /* sahne 3 CRM */
+  #dash { left: 70px; top: 380px; width: 940px; height: 1120px; border-radius: 44px; background: #0f1222;
+    border: 3px solid rgba(124,92,245,.45); box-shadow: 0 0 90px rgba(91,108,240,.25); overflow: hidden; }
+  #dash .top { height: 110px; display: flex; align-items: center; padding: 0 44px; gap: 18px; border-bottom: 2px solid #1d2238;
+    font-size: 36px; font-weight: 900; }
+  .dot { width: 18px; height: 18px; border-radius: 50%; display: inline-block; }
+  .kpis { display: flex; gap: 24px; padding: 40px 44px 0; }
+  .kpi { flex: 1; height: 190px; border-radius: 28px; background: #161a30; padding: 28px; }
+  .kpi .l { font-size: 26px; font-weight: 700; color: var(--muted); }
+  .kpi .v { margin-top: 18px; font-size: 52px; font-weight: 900; white-space: nowrap; }
+  #chart { margin: 36px 44px 0; height: 360px; border-radius: 28px; background: #161a30; position: relative; }
+  .bar { position: absolute; bottom: 40px; width: 70px; border-radius: 14px 14px 6px 6px; background: linear-gradient(var(--blue), var(--violet)); }
+  .row { margin: 22px 44px 0; height: 96px; border-radius: 24px; background: #161a30; display: flex; align-items: center;
+    padding: 0 30px; font-size: 30px; font-weight: 700; justify-content: space-between; }
+  .pill { font-size: 24px; font-weight: 800; padding: 10px 20px; border-radius: 999px; }
+  #toast { left: 170px; top: 1360px; width: 740px; height: 130px; border-radius: 34px; background: #f2f4fa; color: #0f1222;
+    display: flex; align-items: center; gap: 26px; padding: 0 36px; font-size: 34px; font-weight: 900;
+    box-shadow: 0 30px 80px rgba(0,0,0,.5); }
+
+  /* sahne 4 süreç */
+  .step { position: absolute; left: 250px; width: 700px; }
+  .step .n { position: absolute; left: -150px; top: -6px; width: 104px; height: 104px; border-radius: 50%; display: flex;
+    align-items: center; justify-content: center; font-size: 38px; font-weight: 900; background: #161a30; border: 4px solid #2a3050; }
+  .step .t { font-size: 50px; font-weight: 900; }
+  .step .d { margin-top: 10px; font-size: 28px; font-weight: 600; color: var(--muted); line-height: 1.35; }
+  #rail { left: 148px; top: 520px; width: 8px; height: 960px; border-radius: 4px; background: #1d2238; }
+  #railFill { left: 148px; top: 520px; width: 8px; border-radius: 4px; background: linear-gradient(var(--blue), var(--violet)); }
+
+  /* sahne 6 CTA */
+  #ctaLogo { left: 400px; top: 260px; width: 280px; height: 333px; }
+  #cta1 { top: 680px; font-size: 104px; font-weight: 900; line-height: 1.08; letter-spacing: -1px; }
+  #btn { left: 210px; top: 1010px; width: 660px; height: 150px; border-radius: 75px; background: linear-gradient(100deg, var(--blue), var(--violet));
+    display: flex; align-items: center; justify-content: center; font-size: 52px; font-weight: 900; color: #fff;
+    box-shadow: 0 20px 70px rgba(91,108,240,.55); }
+  #site { top: 1210px; font-size: 62px; font-weight: 900; }
+  #mail { top: 1300px; font-size: 36px; font-weight: 700; color: #cbd5e1; }
+  #offer { left: 150px; right: 150px; top: 1390px; height: 110px; border-radius: 30px; border: 3px solid rgba(56,189,248,.6);
+    display: flex; align-items: center; justify-content: center; gap: 18px; font-size: 34px; font-weight: 800; }
+  #foot { top: 1540px; font-size: 28px; font-weight: 700; letter-spacing: 4px; color: var(--muted); }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="blobA"></div><div id="blobB"></div><div id="grid"></div>
+  <svg id="particles" class="abs" width="1080" height="1920" style="left:0;top:0"></svg>
+
+  <!-- 0: kanca -->
+  <div class="scene" id="sc0">
+    <div class="abs center" id="hookTxt">Markanız dijitalde<br>görünmüyorsa...</div>
+    <div class="abs center" id="hookTxt2">yok demektir.</div>
+    <div class="abs" id="phone0">
+      <div class="search">
+        <svg width="34" height="34" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7" stroke="#94a3b8" stroke-width="2.5" fill="none"/><path d="M15 15l6 6" stroke="#94a3b8" stroke-width="2.5"/></svg>
+        <span id="typed"></span>
+      </div>
+      <div id="results"><div class="res"></div><div class="res"></div><div class="res"></div></div>
+      <div id="notfound">
+        <svg width="120" height="120" viewBox="0 0 24 24" style="display:block;margin:0 auto 20px"><circle cx="12" cy="12" r="10" stroke="#f03e2f" stroke-width="1.8" fill="none"/><path d="M8 8l8 8M16 8l-8 8" stroke="#f03e2f" stroke-width="1.8"/></svg>
+        Sonuç bulunamadı
+      </div>
+    </div>
+  </div>
+
+  <!-- 1: logo -->
+  <div class="scene" id="sc1">
+    <div class="abs" id="logoWrap">
+      <div id="logoGlow"></div>
+      <!-- Logonun elle çizilmiş vektör hali (çizgi animasyonu) -->
+      <svg id="logoDraw" class="abs" style="inset:0" width="540" height="643" viewBox="0 0 340 405">
+        <defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#38bdf8"/><stop offset="1" stop-color="#7c5cf5"/></linearGradient></defs>
+        <g fill="none" stroke="url(#lg)" stroke-width="7" stroke-linejoin="round" stroke-linecap="round">
+          <path class="dr" d="M62 52 L232 52 Q300 52 300 128 Q300 178 262 196 Q312 218 312 282 Q312 356 236 356 L84 356 L198 238 L238 238 Q264 238 264 270 Q264 300 236 300 L176 300"/>
+          <path class="dr" d="M62 52 L122 150 L62 248 Z"/>
+          <path class="dr" d="M62 300 L198 152 L238 152 Q258 152 258 134 Q258 108 232 108 L132 108"/>
+        </g>
+      </svg>
+      <img id="logoImg" src="assets/bztp-symbol.png" alt="">
+      <svg id="sweep" class="abs" style="inset:0" width="540" height="643"><defs>
+        <linearGradient id="sw" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+        <mask id="lm"><image href="assets/bztp-symbol.png" width="540" height="643"/></mask></defs>
+        <rect id="swRect" x="-300" y="0" width="200" height="643" fill="url(#sw)" mask="url(#lm)" transform="skewX(-20)"/>
+      </svg>
+    </div>
+    <div class="abs center" id="brand"></div>
+    <div class="abs center" id="kicker">KEB TECH &nbsp;|&nbsp; DIGITAL SOLUTIONS</div>
+    <div class="abs center" id="tagline">Premium Web, Mobil &amp; Otomasyon Ajansı</div>
+  </div>
+
+  <!-- 2: hizmetler -->
+  <div class="scene" id="sc2">
+    <div class="abs center eyebrow">HİZMETLERİMİZ</div>
+    <div class="abs center h2">Neler <span class="grad">yapıyoruz?</span></div>
+    <div id="svcs"></div>
+  </div>
+
+  <!-- 3: CRM -->
+  <div class="scene" id="sc3">
+    <div class="abs center eyebrow" style="top:170px">İŞ YÖNETİM PANELİ</div>
+    <div class="abs center h2" style="top:225px"><span class="grad">bztp</span>CRM</div>
+    <div class="abs" id="dash">
+      <div class="top"><span class="dot" style="background:#f03e2f"></span><span class="dot" style="background:#fbbf24"></span><span class="dot" style="background:#22c55e"></span>&nbsp; Genel Bakış</div>
+      <div class="kpis">
+        <div class="kpi"><div class="l">Teklifler</div><div class="v" id="k1">0</div></div>
+        <div class="kpi"><div class="l">Tahsilat</div><div class="v grad" id="k2">0</div></div>
+        <div class="kpi"><div class="l">Müşteriler</div><div class="v" id="k3">0</div></div>
+      </div>
+      <div id="chart"></div>
+      <div class="row" id="r1"><span>Teklif #2041 · Antetli PDF</span><span class="pill" style="background:#1e3a5f;color:#7dd3fc">Gönderildi</span></div>
+      <div class="row" id="r2"><span>Fatura #883 · Tahsilat</span><span class="pill" style="background:#14532d;color:#86efac">Ödendi</span></div>
+      <div class="row" id="r3"><span>Yeni müşteri adayı</span><span class="pill" style="background:#3b2a6b;color:#c4b5fd">CRM'e eklendi</span></div>
+    </div>
+    <div class="abs" id="toast">
+      <svg width="64" height="64" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#22c55e"/><path d="M7 12.5l3.2 3.2L17 9" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg>
+      Teklif onaylandı — %12 iskonto
+    </div>
+  </div>
+
+  <!-- 4: süreç -->
+  <div class="scene" id="sc4">
+    <div class="abs center eyebrow">ÇALIŞMA SÜRECİMİZ</div>
+    <div class="abs center h2">Nasıl <span class="grad">çalışıyoruz?</span></div>
+    <div class="abs" id="rail"></div><div class="abs" id="railFill"></div>
+    <div id="steps"></div>
+  </div>
+
+  <!-- 5: Muğla / global -->
+  <div class="scene" id="sc5">
+    <div class="abs center eyebrow">MUĞLA, TÜRKİYE</div>
+    <div class="abs center h2">Global <span class="grad">standartlar</span></div>
+    <svg id="globe" class="abs" style="left:140px;top:470px" width="800" height="800" viewBox="-400 -400 800 800">
+      <defs><radialGradient id="gb"><stop offset="0" stop-color="#1b2150"/><stop offset="1" stop-color="#0c0f22"/></radialGradient></defs>
+      <circle r="330" fill="url(#gb)" stroke="#2b3366" stroke-width="3"/>
+      <g id="meridians" fill="none" stroke="#2f3a78" stroke-width="2.5"></g>
+      <g fill="none" stroke="#2f3a78" stroke-width="2.5">
+        <ellipse rx="330" ry="110"/><ellipse rx="290" ry="70" cy="-160"/><ellipse rx="290" ry="70" cy="160"/>
+      </g>
+      <g id="arcs" fill="none" stroke="url(#lg2)" stroke-width="5" stroke-linecap="round"></g>
+      <defs><linearGradient id="lg2"><stop offset="0" stop-color="#38bdf8"/><stop offset="1" stop-color="#7c5cf5"/></linearGradient></defs>
+      <g id="pin">
+        <circle id="pulse1" r="20" fill="none" stroke="#f03e2f" stroke-width="4"/>
+        <circle id="pulse2" r="20" fill="none" stroke="#f03e2f" stroke-width="4"/>
+        <path d="M0 0 C-34 -50 -46 -70 -46 -96 A46 46 0 1 1 46 -96 C46 -70 34 -50 0 0Z" fill="#f03e2f"/>
+        <circle cy="-96" r="17" fill="#fff"/>
+      </g>
+    </svg>
+    <div class="abs center" id="mLabel" style="top:1330px;font-size:54px;font-weight:900">Muğla'nın kalbinden <span class="grad">dünyaya</span></div>
+  </div>
+
+  <!-- 6: CTA -->
+  <div class="scene" id="sc6">
+    <img class="abs" id="ctaLogo" src="assets/bztp-symbol.png" alt="">
+    <div class="abs center" id="cta1">Dijital dünyada<br><span class="grad">iz bırakın.</span></div>
+    <div class="abs" id="btn">Projeyi Başlat &nbsp;→</div>
+    <div class="abs center" id="site">bztpsoftware.com</div>
+    <div class="abs center" id="mail">info@bztpsoftware.com</div>
+    <div class="abs" id="offer"><span style="color:#38bdf8">24 saatte</span> ücretsiz proje değerlendirmesi</div>
+    <div class="abs center" id="foot">MUĞLA, TÜRKİYE · KEB TECH</div>
+  </div>
+
+  <div id="sub"></div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const eio = x => x < .5 ? 4*x*x*x : 1 - Math.pow(-2*x + 2, 3) / 2;
+const eout = x => 1 - Math.pow(1 - x, 3);
+const back = x => { const c = 1.7; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+const P = (t, a, d) => clamp((t - a) / d);             // doğrusal ilerleme
+const rnd = s => { const x = Math.sin(s * 127.1) * 43758.5453; return x - Math.floor(x); };
+const TL = window.TL, S = TL.scenes, L = TL.lines;
+
+// ---------- statik içerikleri kur ----------
+// parçacıklar
+let pp = '';
+for (let i = 0; i < 60; i++) pp += `<circle r="${1.5 + rnd(i+3)*3.5}" fill="${i%2 ? '#38bdf8' : '#7c5cf5'}" data-i="${i}"/>`;
+$('particles').innerHTML = pp;
+
+// marka yazısı harf harf
+$('brand').innerHTML = 'BZTP SOFTWARE'.split('').map(c => `<span>${c === ' ' ? '&nbsp;' : c}</span>`).join('');
+
+// hizmet kartları (ikonlar SVG ile çizildi)
+const IC = {
+  web: `<rect x="10" y="22" width="130" height="100" rx="14" fill="#1b2142" stroke="url(#ig)" stroke-width="6"/><path d="M10 46h130" stroke="url(#ig)" stroke-width="6"/><circle cx="26" cy="34" r="4" fill="#f03e2f"/><circle cx="40" cy="34" r="4" fill="#fbbf24"/><circle cx="54" cy="34" r="4" fill="#22c55e"/><rect x="26" y="62" width="60" height="12" rx="6" fill="#38bdf8"/><rect x="26" y="84" width="96" height="9" rx="4" fill="#3b4475"/><rect x="26" y="100" width="70" height="9" rx="4" fill="#3b4475"/><path class="cur" d="M104 70 l0 34 l9 -8 l7 14 l6 -3 l-7 -14 l12 0z" fill="#fff"/>`,
+  mob: `<rect x="40" y="6" width="72" height="138" rx="16" fill="#1b2142" stroke="url(#ig)" stroke-width="6"/><rect x="64" y="14" width="24" height="6" rx="3" fill="url(#ig)"/><g class="scroll"><rect x="52" y="32" width="48" height="26" rx="6" fill="#38bdf8"/><rect x="52" y="64" width="48" height="10" rx="4" fill="#3b4475"/><rect x="52" y="80" width="34" height="10" rx="4" fill="#3b4475"/><rect x="52" y="98" width="48" height="26" rx="6" fill="#7c5cf5"/><rect x="52" y="130" width="40" height="10" rx="4" fill="#3b4475"/></g>`,
+  ui: `<rect x="14" y="20" width="90" height="70" rx="12" fill="#7c5cf5" opacity=".9"/><rect x="38" y="46" width="90" height="70" rx="12" fill="#38bdf8" opacity=".85"/><rect x="62" y="72" width="76" height="58" rx="12" fill="#1b2142" stroke="#fff" stroke-width="5"/><circle class="pen" cx="100" cy="101" r="10" fill="#fff"/>`,
+  game: `<g class="bob"><path d="M30 50 h90 a26 26 0 0 1 26 30 l-6 34 a16 16 0 0 1 -28 6 l-14 -18 h-46 l-14 18 a16 16 0 0 1 -28 -6 l-6 -34 a26 26 0 0 1 26 -30z" fill="#1b2142" stroke="url(#ig)" stroke-width="6"/><path d="M48 74 v24 M36 86 h24" stroke="#38bdf8" stroke-width="7" stroke-linecap="round"/><circle cx="104" cy="78" r="7" fill="#f03e2f"/><circle cx="118" cy="92" r="7" fill="#7c5cf5"/></g>`,
+  auto: `<g class="gear1" style="transform-origin:58px 66px"><circle cx="58" cy="66" r="34" fill="none" stroke="url(#ig)" stroke-width="14" stroke-dasharray="14 9"/><circle cx="58" cy="66" r="22" fill="#1b2142" stroke="url(#ig)" stroke-width="6"/></g><g class="gear2" style="transform-origin:110px 108px"><circle cx="110" cy="108" r="24" fill="none" stroke="#38bdf8" stroke-width="11" stroke-dasharray="10 7"/><circle cx="110" cy="108" r="14" fill="#1b2142" stroke="#38bdf8" stroke-width="5"/></g>`,
+  drone: `<g class="hover"><rect x="52" y="64" width="46" height="26" rx="10" fill="#1b2142" stroke="url(#ig)" stroke-width="6"/><path d="M52 70 L26 50 M98 70 L124 50 M52 84 L26 104 M98 84 L124 104" stroke="url(#ig)" stroke-width="6"/><ellipse class="prop" cx="26" cy="46" rx="22" ry="5" fill="#38bdf8"/><ellipse class="prop" cx="124" cy="46" rx="22" ry="5" fill="#38bdf8"/><ellipse class="prop" cx="26" cy="100" rx="22" ry="5" fill="#7c5cf5"/><ellipse class="prop" cx="124" cy="100" rx="22" ry="5" fill="#7c5cf5"/><circle cx="75" cy="96" r="8" fill="#f03e2f"/></g>`
+};
+const SVCS = [
+  ['web', 'Web Tasarım', 'Hızlı, dönüşüm odaklı'],
+  ['mob', 'Mobil Uygulama', 'iOS & Android'],
+  ['ui', 'UI/UX Tasarım', 'Kullanıcı odaklı arayüz'],
+  ['game', 'Oyun Geliştirme', '2D & 3D oyun dünyaları'],
+  ['auto', 'Sistem Otomasyonu', 'Akıllı iş akışları'],
+  ['drone', 'Drone & Prodüksiyon', '4K/6K sinematik çekim'],
+];
+$('svcs').innerHTML = SVCS.map((s, i) => `<div class="svc" id="sv${i}" style="left:${i%2 ? 560 : 70}px;top:${420 + Math.floor(i/2)*390}px">
+  <svg class="ic" viewBox="0 0 150 150"><defs><linearGradient id="ig" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#38bdf8"/><stop offset="1" stop-color="#7c5cf5"/></linearGradient></defs>${IC[s[0]]}</svg>
+  <div class="nm">${s[1]}</div><div class="ds">${s[2]}</div></div>`).join('');
+
+// grafik çubukları
+const BARS = [.35, .5, .42, .66, .58, .8, .74, .95];
+$('chart').innerHTML = BARS.map((h, i) => `<div class="bar" id="b${i}" style="left:${50 + i*104}px;height:0"></div>`).join('');
+
+// süreç adımları
+const STEPS = [
+  ['01', 'Keşif & Analiz', 'Hedefleri, kitleyi ve rekabeti analiz ediyoruz.'],
+  ['02', 'Tasarım & Prototip', 'Wireframe\'den yüksek sadakatli prototipe.'],
+  ['03', 'Geliştirme', 'Temiz, hızlı ve ölçeklenebilir kod.'],
+  ['04', 'Yayın & Destek', 'Canlıya alıyor, sürekli destek veriyoruz.'],
+];
+$('steps').innerHTML = STEPS.map((s, i) => `<div class="step" id="st${i}" style="top:${510 + i*260}px">
+  <div class="n" id="stn${i}">${s[0]}</div><div class="t">${s[1]}</div><div class="d">${s[2]}</div></div>`).join('');
+
+// küre çizgileri ve bağlantı yayları
+let mer = '';
+for (let i = 0; i < 6; i++) mer += `<ellipse class="mer" data-i="${i}" ry="330" rx="10"/>`;
+$('meridians').innerHTML = mer;
+const PIN = [70, -40];
+const DEST = [[-220, -150], [-170, 120], [240, -170], [210, 160], [-40, 250]];
+$('arcs').innerHTML = DEST.map((d, i) => {
+  const mx = (PIN[0] + d[0]) / 2, my = (PIN[1] + d[1]) / 2 - 140;
+  return `<path id="arc${i}" d="M${PIN[0]} ${PIN[1]} Q${mx} ${my} ${d[0]} ${d[1]}"/><circle id="ad${i}" cx="${d[0]}" cy="${d[1]}" r="9" fill="#38bdf8"/>`;
+}).join('');
+$('pin').setAttribute('transform', `translate(${PIN[0]} ${PIN[1]})`);
+
+// çizgi uzunlukları
+document.querySelectorAll('.dr, #arcs path').forEach(p => { const l = p.getTotalLength(); p.dataset.len = l; p.style.strokeDasharray = l; });
+
+// ---------- sahne görünürlüğü ----------
+function sceneAlpha(t, i) {
+  const s = S[i].s, e = S[i].e, f = .35;
+  const a = i === 0 ? 1 : clamp((t - s) / f);
+  const b = i === S.length - 1 ? 1 : clamp((e - t) / f);
+  return Math.min(a, b);
+}
+function sceneT(t, i) { return t - S[i].s; }
+
+// ---------- altyazı ----------
+function renderSub(t) {
+  const el = $('sub');
+  const l = L.find(x => t >= x.s - .05 && t < x.e + .35);
+  const hide = l && (l.scene === 0 || l.scene === 6);         // büyük yazının olduğu sahnelerde altyazı yok
+  if (!l || hide) { el.style.opacity = 0; return; }
+  const words = l.show.split(' ');
+  const total = words.reduce((a, w) => a + w.length + 1, 0);
+  let acc = 0;
+  const dur = l.e - l.s;
+  el.innerHTML = words.map(w => {
+    const ws = l.s + dur * acc / total; acc += w.length + 1;
+    const we = l.s + dur * acc / total;
+    const on = t >= ws && t < we + .05;
+    const seen = t >= ws;
+    return `<span class="${on ? 'on' : ''}" style="opacity:${seen ? 1 : .35}">${w}</span>`;
+  }).join(' ');
+  el.style.opacity = clamp((t - l.s + .05) / .15) * clamp((l.e + .35 - t) / .2);
+}
+
+// ---------- ana çizim ----------
+function render(t) {
+  // arka plan
+  $('blobA').style.transform = `translate(${-300 + Math.sin(t*.35)*180}px, ${-200 + Math.cos(t*.27)*220}px)`;
+  $('blobB').style.transform = `translate(${300 + Math.cos(t*.3)*200}px, ${1000 + Math.sin(t*.22)*260}px)`;
+  $('grid').style.transform = `translateY(${(t*30) % 90}px)`;
+  document.querySelectorAll('#particles circle').forEach(c => {
+    const i = +c.dataset.i;
+    const x = (rnd(i) * 1080 + Math.sin(t*.5 + i) * 30);
+    const y = ((rnd(i+50) * 2100 - t * (20 + rnd(i+9)*40)) % 2100 + 2100) % 2100 - 90;
+    c.setAttribute('cx', x); c.setAttribute('cy', y);
+    c.setAttribute('opacity', .15 + .35 * Math.abs(Math.sin(t + i)));
+  });
+
+  for (let i = 0; i < S.length; i++) {
+    const a = sceneAlpha(t, i);
+    const el = $('sc' + i);
+    el.style.opacity = a;
+    el.style.display = a > 0 ? 'block' : 'none';
+    const st = sceneT(t, i), out = S[i].e - t;
+    const z = (i === S.length - 1) ? 1 : 1 + .04 * clamp(1 - out / .35);
+    el.style.transform = `scale(${z})`;
+  }
+
+  // ---- 0: kanca
+  {
+    const st = t;
+    const l0 = L[0], l1 = L[1];
+    $('hookTxt').style.opacity = eout(P(t, l0.s - .2, .4));
+    $('hookTxt').style.transform = `translateY(${(1 - eout(P(t, l0.s - .2, .5))) * 60}px)`;
+    $('hookTxt2').style.opacity = eout(P(t, l1.s + .7, .25));
+    const gl = (t > l1.s + .7 && t < l1.s + 1.0) ? (Math.floor(t*40) % 2 ? 10 : -10) : 0;
+    $('hookTxt2').style.transform = `translateX(${gl}px) scale(${.8 + .2*back(P(t, l1.s + .7, .35))})`;
+    const q = 'BZTP Software';
+    $('typed').textContent = q.slice(0, Math.floor(P(t, .4, 1.6) * q.length)) + (Math.floor(t*3)%2 ? '|' : '');
+    const gone = P(t, l1.s, .6);
+    $('results').style.opacity = 1 - gone;
+    $('notfound').style.opacity = eout(P(t, l1.s + .4, .4));
+    $('phone0').style.transform = `translateY(${(1 - eout(P(t, 0, .8))) * 300}px)`;
+  }
+
+  // ---- 1: logo
+  {
+    const st = sceneT(t, 1);
+    document.querySelectorAll('.dr').forEach((p, k) => {
+      const d = eio(P(st, .1 + k*.12, .95));
+      p.style.strokeDashoffset = p.dataset.len * (1 - d);
+    });
+    $('logoDraw').style.opacity = 1 - P(st, 1.15, .35);
+    const r = P(st, 1.1, .5);
+    $('logoImg').style.opacity = r;
+    $('logoImg').style.transform = `scale(${.85 + .15*back(r)})`;
+    $('logoGlow').style.opacity = .4 + .6 * r * (0.85 + .15*Math.sin(t*3));
+    $('swRect').setAttribute('x', -300 + 1200 * eio(P(st, 1.7, .9)));
+    $('logoWrap').style.transform = `translateY(${-30 * eio(P(st, 1.6, 1))}px)`;
+    document.querySelectorAll('#brand span').forEach((s, k) => {
+      const p = eout(P(st, 1.6 + k*.04, .45));
+      s.style.opacity = p; s.style.transform = `translateY(${(1-p)*70}px)`;
+    });
+    $('kicker').style.opacity = eout(P(st, 2.2, .4));
+    $('tagline').style.opacity = eout(P(st, 2.5, .4));
+    $('tagline').style.transform = `translateY(${(1 - eout(P(st, 2.5, .5)))*30}px)`;
+  }
+
+  // ---- 2: hizmetler
+  {
+    const st = sceneT(t, 2);
+    const l3 = L[3], l4 = L[4];
+    const times = [l3.s, l3.s + (l3.e-l3.s)*.3, l3.s + (l3.e-l3.s)*.62, l4.s, l4.s + (l4.e-l4.s)*.33, l4.s + (l4.e-l4.s)*.66];
+    SVCS.forEach((s, i) => {
+      const el = $('sv' + i);
+      const p = P(t, times[i] - .1, .45);
+      el.style.opacity = eout(p);
+      el.style.transform = `translateY(${(1 - eout(p)) * 120}px) scale(${.85 + .15*back(p)})`;
+      const next = times[i+1] ?? (l4.e + 1);
+      el.classList.toggle('lit', t >= times[i] && t < next);
+    });
+    document.querySelectorAll('.cur').forEach(c => c.setAttribute('transform', `translate(${Math.sin(t*2)*10} ${Math.cos(t*2.4)*6})`));
+    document.querySelectorAll('.scroll').forEach(c => c.setAttribute('transform', `translate(0 ${-((t*18) % 20)})`));
+    document.querySelectorAll('.pen').forEach(c => c.setAttribute('transform', `translate(${Math.sin(t*3)*14} ${Math.cos(t*3)*8})`));
+    document.querySelectorAll('.bob').forEach(c => c.setAttribute('transform', `translate(0 ${Math.sin(t*4)*5})`));
+    document.querySelectorAll('.gear1').forEach(c => c.style.transform = `rotate(${t*90}deg)`);
+    document.querySelectorAll('.gear2').forEach(c => c.style.transform = `rotate(${-t*130}deg)`);
+    document.querySelectorAll('.hover').forEach(c => c.setAttribute('transform', `translate(0 ${Math.sin(t*3)*7})`));
+    document.querySelectorAll('.prop').forEach((c, k) => c.setAttribute('rx', 8 + 14*Math.abs(Math.sin(t*25 + k))));
+    $('sc2').querySelector('.h2').style.opacity = eout(P(st, .1, .4));
+  }
+
+  // ---- 3: CRM
+  {
+    const st = sceneT(t, 3);
+    const p = eout(P(st, .1, .7));
+    $('dash').style.opacity = p;
+    $('dash').style.transform = `perspective(1600px) rotateX(${(1-p)*18}deg) translateY(${(1-p)*160}px)`;
+    const c = eio(P(st, .6, 2.6));
+    const fmt = n => Math.round(n).toLocaleString('tr-TR');
+    $('k1').textContent = fmt(128 * c);
+    $('k2').textContent = fmt(482900 * c) + ' TL';
+    $('k3').textContent = fmt(1240 * c);
+    BARS.forEach((h, i) => $('b' + i).style.height = (270 * h * eout(P(st, .9 + i*.12, .7))) + 'px');
+    ['r1', 'r2', 'r3'].forEach((id, i) => {
+      const q = eout(P(st, 2.3 + i*.55, .45));
+      $(id).style.opacity = q; $(id).style.transform = `translateX(${(1-q)*80}px)`;
+    });
+    const tq = P(st, 4.6, .5);
+    $('toast').style.opacity = eout(tq);
+    $('toast').style.transform = `translateY(${(1 - back(tq)) * 140}px)`;
+  }
+
+  // ---- 4: süreç
+  {
+    const st = sceneT(t, 4);
+    const fill = eio(P(st, .4, 3.6));
+    $('railFill').style.height = (960 * fill) + 'px';
+    STEPS.forEach((s, i) => {
+      const at = .4 + i * .95;
+      const q = eout(P(st, at - .2, .45));
+      $('st' + i).style.opacity = .25 + .75*q;
+      $('st' + i).style.transform = `translateX(${(1-q)*60}px)`;
+      const n = $('stn' + i);
+      const on = st >= at;
+      n.style.background = on ? 'linear-gradient(135deg,#38bdf8,#7c5cf5)' : '#161a30';
+      n.style.borderColor = on ? '#7dd3fc' : '#2a3050';
+      n.style.transform = `scale(${on ? 1 + .15 * Math.max(0, 1 - (st - at) * 3) : 1})`;
+    });
+    $('sc4').querySelector('.h2').style.opacity = eout(P(st, .1, .4));
+  }
+
+  // ---- 5: küre
+  {
+    const st = sceneT(t, 5);
+    document.querySelectorAll('.mer').forEach(m => {
+      const i = +m.dataset.i;
+      const ang = ((t * .6 + i * Math.PI / 6) % Math.PI);
+      m.setAttribute('rx', Math.abs(Math.cos(ang)) * 330);
+    });
+    const drop = P(st, .3, .5);
+    $('pin').setAttribute('transform', `translate(${PIN[0]} ${PIN[1] - (1 - eout(drop)) * 300}) scale(${.6 + .4*back(drop)})`);
+    $('pin').style.opacity = drop > 0 ? 1 : 0;
+    [1, 2].forEach(k => {
+      const ph = ((st - .8 + k * .6) % 1.2) / 1.2;
+      const pc = $('pulse' + k);
+      pc.setAttribute('r', 20 + ph * 90); pc.setAttribute('opacity', st > .8 ? (1 - ph) : 0);
+    });
+    DEST.forEach((d, i) => {
+      const a = $('arc' + i);
+      const q = eio(P(st, 1 + i*.25, .8));
+      a.style.strokeDashoffset = a.dataset.len * (1 - q);
+      $('ad' + i).setAttribute('opacity', q >= 1 ? 1 : 0);
+    });
+    $('globe').style.transform = `scale(${.9 + .1*eout(P(st, 0, .8))})`;
+    $('mLabel').style.opacity = eout(P(st, .8, .5));
+  }
+
+  // ---- 6: CTA
+  {
+    const st = sceneT(t, 6);
+    const lg = P(st, .2, .6);
+    $('ctaLogo').style.opacity = lg;
+    $('ctaLogo').style.transform = `scale(${.6 + .4*back(lg)}) translateY(${Math.sin(t*2)*8}px)`;
+    $('ctaLogo').style.filter = `drop-shadow(0 0 ${30 + 20*Math.sin(t*3)}px rgba(91,108,240,.7))`;
+    const c1 = eout(P(st, .35, .6));
+    $('cta1').style.opacity = c1; $('cta1').style.transform = `translateY(${(1-c1)*60}px)`;
+    const l9 = L[9];
+    const items = [['btn', l9.s - .3], ['site', l9.s + .6], ['mail', l9.s + 1.6], ['offer', l9.s + 3.0], ['foot', l9.s + 4.4]];
+    items.forEach(([id, at]) => {
+      const q = P(t, at, .5);
+      $(id).style.opacity = eout(q);
+      $(id).style.transform = `translateY(${(1 - eout(q)) * 50}px)` + (id === 'btn' ? ` scale(${1 + .04*Math.max(0, Math.sin((t - at)*4))})` : '');
+    });
+  }
+
+  renderSub(t);
+}
+
+window.DURATION = TL.total;
+window.render = render;
+render(0);
+if (!navigator.webdriver) {
+  const t0 = performance.now();
+  (function loop() { render(((performance.now() - t0) / 1000) % TL.total); requestAnimationFrame(loop); })();
+}
+</script>
+</body>
+</html>
