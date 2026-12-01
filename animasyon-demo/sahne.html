@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Gece Vardiyası - Bölüm 1</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: #0d1220; }
+  body { font-family: "Inter", "DejaVu Sans", sans-serif; color: #eef0f6; }
+  #stage { position: absolute; inset: 0; overflow: hidden; }
+  .scene { position: absolute; inset: 0; opacity: 0; }
+  svg { display: block; }
+  #badge { position: absolute; top: 150px; left: 50%; transform: translateX(-50%);
+    padding: 14px 34px; border-radius: 999px; background: rgba(13,18,32,.75);
+    border: 3px solid #e2685c; font-weight: 800; font-size: 34px; letter-spacing: 4px; white-space: nowrap; }
+  #sub { position: absolute; left: 60px; right: 60px; top: 1480px; text-align: center;
+    font-weight: 900; font-size: 74px; line-height: 1.15; color: #fff;
+    text-shadow: 0 0 6px #000, 0 6px 0 #000, 0 0 24px rgba(0,0,0,.8); }
+  #sub span { display: inline-block; margin: 0 2px; }
+  #sub .acc { color: #f0695c; }
+
+  /* Seçim ekranı */
+  #choice h1 { position: absolute; top: 400px; width: 100%; text-align: center;
+    font-size: 84px; font-weight: 900; letter-spacing: 1px; }
+  #choice h1 b { color: #f0695c; }
+  .card { position: absolute; top: 590px; width: 440px; height: 690px; border-radius: 40px; }
+  .card .pic { position: absolute; left: 0; top: 0; width: 440px; height: 450px; border-radius: 36px;
+    border: 8px solid #eef0f6; overflow: hidden; }
+  .card .letter { position: absolute; left: 50%; top: 395px; width: 110px; height: 110px; margin-left: -55px;
+    border-radius: 50%; border: 7px solid #eef0f6; font-size: 62px; font-weight: 900;
+    display: flex; align-items: center; justify-content: center; }
+  .card .t1 { position: absolute; top: 525px; width: 100%; text-align: center; font-size: 42px; font-weight: 900; line-height: 1.2; }
+  .card .t2 { position: absolute; top: 640px; width: 100%; text-align: center; font-size: 27px; font-weight: 700; color: #9aa3b8; letter-spacing: 1px; }
+  #cardA { left: 90px; } #cardB { left: 550px; }
+  #cardA .letter { background: #e2685c; } #cardB .letter { background: #4d74c9; }
+  #ring { position: absolute; left: 65px; top: 565px; width: 490px; height: 790px; border-radius: 50px;
+    border: 7px solid #e2685c; opacity: 0; }
+  #cta { position: absolute; top: 1580px; width: 100%; text-align: center; font-size: 56px; font-weight: 900; }
+  #cta .a { color: #f0695c; } #cta .b { color: #6f93e6; }
+  #cta2 { position: absolute; top: 1665px; width: 100%; text-align: center; font-size: 36px; font-weight: 700; color: #b6bdcf; }
+  #follow { position: absolute; left: 110px; right: 110px; top: 1745px; height: 150px; border-radius: 34px;
+    border: 5px solid #e2685c; text-align: center; padding-top: 22px; }
+  #follow .f1 { font-size: 46px; font-weight: 900; } #follow .f1 b { color: #f0695c; }
+  #follow .f2 { font-size: 32px; font-weight: 700; color: #b6bdcf; margin-top: 8px; }
+</style>
+</head>
+<body>
+<div id="stage">
+
+  <!-- SAHNE 1: gece, apartman -->
+  <div class="scene" id="s1">
+    <svg width="1080" height="1920" viewBox="0 0 1080 1920">
+      <defs>
+        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#070a14"/><stop offset="1" stop-color="#1c2540"/>
+        </linearGradient>
+        <radialGradient id="glow"><stop offset="0" stop-color="#ffd27a" stop-opacity=".7"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></radialGradient>
+      </defs>
+      <rect width="1080" height="1920" fill="url(#sky)"/>
+      <g id="stars"></g>
+      <circle cx="820" cy="330" r="90" fill="#e9e4cf"/>
+      <circle cx="790" cy="310" r="90" fill="#0b0f1d" opacity=".0"/>
+      <g id="s1zoom">
+        <rect x="190" y="560" width="700" height="1400" rx="10" fill="#252d45"/>
+        <rect x="170" y="540" width="740" height="40" rx="8" fill="#2f3856"/>
+        <g id="windows"></g>
+        <circle id="winGlow" cx="0" cy="0" r="220" fill="url(#glow)"/>
+        <g id="winLit">
+          <rect id="winRect" width="120" height="150" rx="8" fill="#ffcf6b"/>
+          <!-- pencerede silüet -->
+          <g id="winShadow" opacity="0">
+            <circle cx="60" cy="60" r="24" fill="#2a1d10"/>
+            <rect x="28" y="86" width="64" height="70" rx="28" fill="#2a1d10"/>
+          </g>
+        </g>
+      </g>
+      <rect y="1780" width="1080" height="140" fill="#0a0d18"/>
+    </svg>
+  </div>
+
+  <!-- SAHNE 2: koridor -->
+  <div class="scene" id="s2">
+    <svg width="1080" height="1920" viewBox="0 0 1080 1920">
+      <defs>
+        <radialGradient id="redglow"><stop offset="0" stop-color="#ff3b2f" stop-opacity=".85"/><stop offset="1" stop-color="#ff3b2f" stop-opacity="0"/></radialGradient>
+        <radialGradient id="lamp"><stop offset="0" stop-color="#fff2c4" stop-opacity=".55"/><stop offset="1" stop-color="#fff2c4" stop-opacity="0"/></radialGradient>
+      </defs>
+      <rect width="1080" height="1920" fill="#121726"/>
+      <!-- duvarlar -->
+      <polygon points="0,0 360,520 360,1180 0,1920" fill="#2a3047"/>
+      <polygon points="1080,0 720,520 720,1180 1080,1920" fill="#232840"/>
+      <polygon points="0,0 1080,0 720,520 360,520" fill="#1a1f33"/>
+      <polygon points="0,1920 1080,1920 720,1180 360,1180" fill="#3a3348"/>
+      <rect x="360" y="520" width="360" height="660" fill="#181d2e"/>
+      <!-- kapı -->
+      <rect x="425" y="640" width="230" height="540" fill="#0c0f19"/>
+      <g id="redLight"><ellipse cx="540" cy="910" rx="260" ry="380" fill="url(#redglow)"/></g>
+      <rect id="doorSlit" x="425" y="640" width="20" height="540" fill="#ff4a3a"/>
+      <rect id="door" x="445" y="640" width="210" height="540" fill="#5b4637"/>
+      <circle id="knob" cx="475" cy="920" r="12" fill="#c9a76b"/>
+      <!-- tavan lambası -->
+      <rect x="500" y="250" width="80" height="22" rx="8" fill="#8d93a8"/>
+      <g id="lampGlow"><ellipse cx="540" cy="420" rx="420" ry="340" fill="url(#lamp)"/></g>
+      <!-- ön plan karakter (arkadan) -->
+      <g id="hero">
+        <rect x="300" y="1380" width="480" height="620" rx="200" fill="#36508f"/>
+        <rect x="390" y="1330" width="300" height="160" rx="70" fill="#2b4178"/>
+        <circle cx="540" cy="1230" r="150" fill="#1d1b24"/>
+        <path d="M400 1210 Q540 1050 680 1210" fill="#1d1b24"/>
+      </g>
+    </svg>
+  </div>
+
+  <!-- SAHNE 3: telefon -->
+  <div class="scene" id="s3">
+    <svg width="1080" height="1920" viewBox="0 0 1080 1920">
+      <rect width="1080" height="1920" fill="#0f1322"/>
+      <circle cx="540" cy="900" r="620" fill="#1a2140"/>
+      <g id="phone">
+        <rect x="290" y="420" width="500" height="1000" rx="70" fill="#111"/>
+        <rect x="312" y="442" width="456" height="956" rx="54" fill="#1e2a4a"/>
+        <rect x="470" y="462" width="140" height="30" rx="15" fill="#111"/>
+        <text x="540" y="640" text-anchor="middle" font-size="120" font-weight="300" fill="#dfe6ff" font-family="Inter">03:17</text>
+        <text x="540" y="700" text-anchor="middle" font-size="32" fill="#9fb0d8" font-family="Inter">Salı, 1 Aralık</text>
+        <g id="notif">
+          <rect x="332" y="780" width="416" height="190" rx="32" fill="#eef0f6"/>
+          <circle cx="390" cy="835" r="28" fill="#e2685c"/>
+          <text x="390" y="846" text-anchor="middle" font-size="30" font-weight="900" fill="#fff" font-family="Inter">?</text>
+          <text x="436" y="830" font-size="26" font-weight="800" fill="#1b1f2c" font-family="Inter">Bilinmeyen Numara</text>
+          <text x="436" y="862" font-size="22" fill="#6a7080" font-family="Inter">şimdi</text>
+          <text x="360" y="935" font-size="36" font-weight="800" fill="#c0392b" font-family="Inter">Sakın içeri girme.</text>
+        </g>
+        <!-- el -->
+        <path d="M250 1500 Q240 1150 330 1120 L360 1500 Z" fill="#c98f6b"/>
+        <path d="M830 1500 Q850 1180 770 1160 L730 1500 Z" fill="#c98f6b"/>
+        <rect x="200" y="1450" width="680" height="500" rx="120" fill="#36508f"/>
+      </g>
+    </svg>
+  </div>
+
+  <!-- SAHNE 4: seçim -->
+  <div class="scene" id="choice">
+    <h1>SIRA SENDE · <b>SEN SEÇ</b></h1>
+    <div id="ring"></div>
+    <div class="card" id="cardA">
+      <div class="pic">
+        <svg width="424" height="434" viewBox="0 0 424 434">
+          <rect width="424" height="434" fill="#140c10"/>
+          <ellipse cx="212" cy="270" rx="230" ry="200" fill="#5a1515" opacity=".7"/>
+          <rect x="92" y="130" width="240" height="320" rx="20" fill="#5b4637"/>
+          <rect id="aSlit" x="92" y="130" width="12" height="320" fill="#ff4a3a"/>
+          <circle cx="292" cy="290" r="11" fill="#c9a76b"/>
+        </svg>
+      </div>
+      <div class="letter">A</div>
+      <div class="t1">KAPIYI<br>AÇ</div>
+      <div class="t2">SESİN SAHİBİNİ GÖR</div>
+    </div>
+    <div class="card" id="cardB">
+      <div class="pic">
+        <svg width="424" height="434" viewBox="0 0 424 434">
+          <rect width="424" height="434" fill="#121a33"/>
+          <circle id="bBlue" cx="212" cy="190" r="170" fill="#3b63c4" opacity=".35"/>
+          <rect x="132" y="70" width="160" height="300" rx="26" fill="#111"/>
+          <rect x="142" y="82" width="140" height="276" rx="18" fill="#22305a"/>
+          <text x="212" y="200" text-anchor="middle" font-size="58" font-weight="900" fill="#fff" font-family="Inter">155</text>
+          <circle cx="212" cy="290" r="30" fill="#2ecc71"/>
+          <path d="M200 280 l10 10 l14 -14" stroke="#fff" stroke-width="6" fill="none"/>
+        </svg>
+      </div>
+      <div class="letter">B</div>
+      <div class="t1">POLİSİ<br>ARA</div>
+      <div class="t2">AMA MESAJI KİM ATTI?</div>
+    </div>
+    <div id="cta">Yorumlara <span class="a">A</span> ya da <span class="b">B</span> yaz</div>
+    <div id="cta2">2. bölüm senin seçiminle çekilecek</div>
+    <div id="follow">
+      <div class="f1">Her akşam saat <b>8</b>'de yeni bölüm</div>
+      <div class="f2">Kaçırmamak için takip et</div>
+    </div>
+  </div>
+
+  <div id="badge">GECE VARDİYASI · BÖLÜM 1</div>
+  <div id="sub"></div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const ease = x => x < .5 ? 4*x*x*x : 1 - Math.pow(-2*x + 2, 3) / 2;
+const seg = (t, a, b) => ease(clamp((t - a) / (b - a)));
+const fade = (t, a, b, f = .4) => clamp(Math.min((t - a) / f, (b - t) / f));
+// deterministik "rastgele"
+const rnd = s => { const x = Math.sin(s * 127.1) * 43758.5453; return x - Math.floor(x); };
+
+// yıldızlar & pencereler
+(function build() {
+  let st = '';
+  for (let i = 0; i < 70; i++) st += `<circle cx="${rnd(i)*1080}" cy="${rnd(i+99)*620}" r="${1.5+rnd(i+7)*3}" fill="#fff" data-i="${i}"/>`;
+  $('stars').innerHTML = st;
+  let w = '';
+  for (let r = 0; r < 7; r++) for (let c = 0; c < 4; c++)
+    w += `<rect x="${245 + c*160}" y="${640 + r*190}" width="120" height="150" rx="8" fill="#151a2b"/>`;
+  $('windows').innerHTML = w;
+  // yanan pencere: 3. sıra, 2. sütun
+  const wx = 245 + 2*160, wy = 640 + 3*190;
+  $('winRect').setAttribute('x', 0); $('winLit').setAttribute('transform', `translate(${wx} ${wy})`);
+  $('winGlow').setAttribute('cx', wx + 60); $('winGlow').setAttribute('cy', wy + 75);
+  window.WIN = { x: wx + 60, y: wy + 75 };
+})();
+
+// Altyazılar: [başlangıç, bitiş, metin, vurgulu kelime sırası]
+const SUBS = [
+  [0.4, 2.9, 'Gece saat 03:17...', 2],
+  [3.0, 5.6, 'Karşı dairede ışık yandı.', 3],
+  [6.0, 8.4, 'Komşunun kapısı aralık kalmış.', 1],
+  [8.5, 10.9, 'İçeriden biri adını fısıldadı.', 1],
+  [11.6, 14.6, 'Tam o an telefonuna mesaj geldi...', 3],
+  [15.6, 18.0, 'Peki sen olsan...', 1],
+];
+
+function renderSub(t) {
+  const s = SUBS.find(x => t >= x[0] && t < x[1]);
+  const el = $('sub');
+  if (!s) { el.innerHTML = ''; return; }
+  const words = s[2].split(' ');
+  const per = Math.min(0.28, (s[1] - s[0] - 0.8) / words.length);
+  el.innerHTML = words.map((w, i) => {
+    const p = seg(t, s[0] + i*per, s[0] + i*per + 0.18);
+    const sc = 0.6 + 0.4*p + Math.sin(p*Math.PI)*0.12;
+    return `<span class="${i === s[3] ? 'acc' : ''}" style="opacity:${p};transform:scale(${sc})">${w}</span>`;
+  }).join(' ');
+  el.style.top = t > 15 ? '1300px' : '1480px';
+}
+
+function render(t) {
+  // --- Sahne 1 (0 - 5.9)
+  $('s1').style.opacity = fade(t, 0, 5.9, .5);
+  const z = 1 + 0.9 * seg(t, 0.3, 5.9);
+  const W = window.WIN;
+  $('s1zoom').setAttribute('transform', `translate(${W.x} ${W.y}) scale(${z}) translate(${-W.x} ${-W.y})`);
+  const on = t > 2.9;
+  const flick = on ? (t < 3.4 ? (Math.floor(t*20) % 2) : 1) : 0;
+  $('winRect').setAttribute('fill', flick ? '#ffcf6b' : '#151a2b');
+  $('winGlow').style.opacity = flick ? 1 : 0;
+  $('winShadow').style.opacity = t > 4.3 ? seg(t, 4.3, 4.8) : 0;
+  document.querySelectorAll('#stars circle').forEach(c => {
+    const i = +c.dataset.i; c.setAttribute('opacity', .35 + .65*Math.abs(Math.sin(t*1.5 + i)));
+  });
+
+  // --- Sahne 2 (5.6 - 11.5)
+  $('s2').style.opacity = fade(t, 5.6, 11.5, .45);
+  const open = seg(t, 6.2, 8.0) * 0.4 + seg(t, 9.0, 10.8) * 0.6;
+  $('door').setAttribute('x', 445 + open*80);
+  $('door').setAttribute('width', 210 - open*80);
+  $('knob').setAttribute('cx', 475 + open*80);
+  $('doorSlit').setAttribute('width', 20 + open*80);
+  $('redLight').style.opacity = 0.2 + open*0.8 + 0.1*Math.sin(t*9);
+  const lampOn = !((t > 8.6 && t < 8.75) || (t > 8.95 && t < 9.05) || (t > 10.3 && t < 10.45));
+  $('lampGlow').style.opacity = lampOn ? 1 : 0.05;
+  const step = seg(t, 5.8, 11.4);
+  const bob = Math.sin(t*5) * 8 * (t < 9 ? 1 : 0.3);
+  $('hero').setAttribute('transform', `translate(540 1400) scale(${1 - step*0.12}) translate(-540 ${-1400 + bob + step*40})`);
+
+  // --- Sahne 3 (11.2 - 15.4)
+  $('s3').style.opacity = fade(t, 11.2, 15.4, .4);
+  const buzz = (t > 12.4 && t < 13.4) ? Math.sin(t*90) * 9 : 0;
+  const pz = 1 + 0.12 * seg(t, 11.2, 15.4);
+  $('phone').setAttribute('transform', `translate(540 900) scale(${pz}) rotate(${buzz*0.3}) translate(${-540 + buzz} -900)`);
+  const n = seg(t, 12.4, 12.9);
+  $('notif').setAttribute('transform', `translate(0 ${(1-n)*-260})`);
+  $('notif').style.opacity = n;
+
+  // --- Sahne 4 (15.2 - son)
+  $('choice').style.opacity = clamp((t - 15.2) / .5);
+  const ci = (a) => { const p = seg(t, a, a + .5); return `translateY(${(1-p)*120}px) scale(${.9 + .1*p})`; };
+  $('cardA').style.transform = ci(15.6); $('cardA').style.opacity = seg(t, 15.6, 16.1);
+  $('cardB').style.transform = ci(15.9); $('cardB').style.opacity = seg(t, 15.9, 16.4);
+  ['cta', 'cta2', 'follow'].forEach((id, i) => {
+    const p = seg(t, 18.0 + i*.35, 18.5 + i*.35);
+    $(id).style.opacity = p; $(id).style.transform = `translateY(${(1-p)*40}px)`;
+  });
+  // seçim çerçevesi A ve B arasında gidip gelir
+  const r = t - 16.6;
+  if (r > 0) {
+    const pos = (Math.floor(r / 1.1) % 2);
+    $('ring').style.opacity = 1;
+    $('ring').style.left = (pos ? 525 : 65) + 'px';
+    $('ring').style.borderColor = pos ? '#4d74c9' : '#e2685c';
+  } else $('ring').style.opacity = 0;
+  $('aSlit').setAttribute('opacity', .6 + .4*Math.sin(t*8));
+  $('bBlue').setAttribute('opacity', .2 + .25*(Math.sin(t*6) > 0 ? 1 : 0));
+
+  $('badge').style.opacity = t < 15 ? 1 : 1 - seg(t, 15, 15.4);
+  renderSub(t);
+}
+
+window.DURATION = 22;
+window.render = render;
+render(0);
+// Tarayıcıda açılınca canlı oynat
+if (!navigator.webdriver) {
+  const t0 = performance.now();
+  (function loop() { render(((performance.now() - t0) / 1000) % window.DURATION); requestAnimationFrame(loop); })();
+}
+</script>
+</body>
+</html>
