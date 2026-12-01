@@ -1,12 +1,42 @@
 [
- {"say": "Markanız dijitalde görünmüyorsa...", "show": "Markanız dijitalde görünmüyorsa..."},
- {"say": "aslında hiç yok demektir.", "show": "...aslında hiç yok demektir."},
- {"say": "Tanışın: Be Ze Te Pe Softver.", "show": "Tanışın: BZTP Software."},
- {"say": "Web tasarım, mobil uygulama, arayüz ve kullanıcı deneyimi tasarımı.", "show": "Web tasarım, mobil uygulama, UI/UX tasarım."},
- {"say": "Oyun geliştirme, sistem otomasyonu ve sinematik drone çekimleri.", "show": "Oyun geliştirme, sistem otomasyonu ve sinematik drone çekimleri."},
- {"say": "Üstelik kendi iş yönetim paneliniz, Be Ze Te Pe Si Ar Em ile; teklif, tahsilat ve müşterileriniz tek ekranda.", "show": "Üstelik bztpCRM ile teklif, tahsilat ve müşterileriniz tek ekranda."},
- {"say": "Keşiften tasarıma, geliştirmeden yayına; her adımda yanınızdayız.", "show": "Keşiften yayına, her adımda yanınızdayız."},
- {"say": "Muğla'nın kalbinden, global standartlarda.", "show": "Muğla'nın kalbinden, global standartlarda."},
- {"say": "Dijital dünyada iz bırakın.", "show": "Dijital dünyada iz bırakın."},
- {"say": "Hemen, be ze te pe softver nokta kom'a girin; yirmi dört saat içinde ücretsiz proje değerlendirmenizi alın.", "show": "bztpsoftware.com — 24 saatte ücretsiz proje değerlendirmesi."}
+ {
+  "say": "Markanız dijitalde görünmüyorsa...",
+  "show": "Markanız dijitalde görünmüyorsa..."
+ },
+ {
+  "say": "aslında hiç yok demektir.",
+  "show": "...aslında hiç yok demektir."
+ },
+ {
+  "say": "Tanışın: Be Ze Te Pe Software.",
+  "show": "Tanışın: BZTP Software."
+ },
+ {
+  "say": "Web tasarım, mobil uygulama, arayüz ve kullanıcı deneyimi tasarımı.",
+  "show": "Web tasarım, mobil uygulama, UI/UX tasarım."
+ },
+ {
+  "say": "Oyun geliştirme, sistem otomasyonu ve sinematik drone çekimleri.",
+  "show": "Oyun geliştirme, sistem otomasyonu ve sinematik drone çekimleri."
+ },
+ {
+  "say": "Üstelik kendi iş yönetim paneliniz, Be Ze Te Pe Si Ar Em ile; teklif, tahsilat ve müşterileriniz tek ekranda.",
+  "show": "Üstelik bztpCRM ile teklif, tahsilat ve müşterileriniz tek ekranda."
+ },
+ {
+  "say": "Keşiften tasarıma, geliştirmeden yayına; her adımda yanınızdayız.",
+  "show": "Keşiften yayına, her adımda yanınızdayız."
+ },
+ {
+  "say": "Muğla'nın kalbinden, global standartlarda.",
+  "show": "Muğla'nın kalbinden, global standartlarda."
+ },
+ {
+  "say": "Dijital dünyada iz bırakın.",
+  "show": "Dijital dünyada iz bırakın."
+ },
+ {
+  "say": "Hemen be ze te pe software nokta com'a girin; yirmi dört saat içinde ücretsiz proje değerlendirmenizi alın.",
+  "show": "bztpsoftware.com — 24 saatte ücretsiz proje değerlendirmesi."
+ }
 ]
