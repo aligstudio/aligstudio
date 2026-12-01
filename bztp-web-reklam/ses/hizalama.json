@@ -1,0 +1,360 @@
+[
+ {
+  "s": 0.0,
+  "e": 3.181,
+  "say": "İlk izlenim... artık dijitalde başlıyor.",
+  "show": "İlk izlenim artık dijitalde başlıyor.",
+  "words": [
+   {
+    "w": "İlk",
+    "s": 0.0,
+    "e": 0.43
+   },
+   {
+    "w": "izlenim...",
+    "s": 0.546,
+    "e": 1.277
+   },
+   {
+    "w": "artık",
+    "s": 1.556,
+    "e": 1.846
+   },
+   {
+    "w": "dijitalde",
+    "s": 1.904,
+    "e": 2.415
+   },
+   {
+    "w": "başlıyor.",
+    "s": 2.461,
+    "e": 3.181
+   }
+  ]
+ },
+ {
+  "s": 3.39,
+  "e": 10.124,
+  "say": "Müşteriniz sizi tanımadan önce, web sitenize bakıyor. Ve karar vermesi, sadece birkaç saniye sürüyor.",
+  "show": "Müşteriniz sizi tanımadan önce web sitenize bakıyor. Ve karar vermesi sadece birkaç saniye sürüyor.",
+  "words": [
+   {
+    "w": "Müşteriniz",
+    "s": 3.39,
+    "e": 3.971
+   },
+   {
+    "w": "sizi",
+    "s": 3.994,
+    "e": 4.226
+   },
+   {
+    "w": "tanımadan",
+    "s": 4.261,
+    "e": 4.772
+   },
+   {
+    "w": "önce,",
+    "s": 4.853,
+    "e": 5.271
+   },
+   {
+    "w": "web",
+    "s": 5.306,
+    "e": 5.503
+   },
+   {
+    "w": "sitenize",
+    "s": 5.561,
+    "e": 5.991
+   },
+   {
+    "w": "bakıyor.",
+    "s": 6.049,
+    "e": 6.722
+   },
+   {
+    "w": "Ve",
+    "s": 6.966,
+    "e": 7.129
+   },
+   {
+    "w": "karar",
+    "s": 7.187,
+    "e": 7.488
+   },
+   {
+    "w": "vermesi,",
+    "s": 7.535,
+    "e": 8.081
+   },
+   {
+    "w": "sadece",
+    "s": 8.139,
+    "e": 8.557
+   },
+   {
+    "w": "birkaç",
+    "s": 8.615,
+    "e": 8.951
+   },
+   {
+    "w": "saniye",
+    "s": 8.998,
+    "e": 9.392
+   },
+   {
+    "w": "sürüyor.",
+    "s": 9.451,
+    "e": 10.124
+   }
+  ]
+ },
+ {
+  "s": 10.333,
+  "e": 17.682,
+  "say": "Biz de Be Ze Te Pe Software olarak; markanızı doğru anlatan, hızlı ve kullanıcı dostu web siteleri tasarlıyoruz.",
+  "show": "BZTP Software olarak markanızı doğru anlatan, hızlı ve kullanıcı dostu web siteleri tasarlıyoruz.",
+  "words": [
+   {
+    "w": "Biz",
+    "s": 10.333,
+    "e": 10.553
+   },
+   {
+    "w": "de",
+    "s": 10.623,
+    "e": 10.774
+   },
+   {
+    "w": "Be",
+    "s": 10.844,
+    "e": 11.053
+   },
+   {
+    "w": "Ze",
+    "s": 11.076,
+    "e": 11.215
+   },
+   {
+    "w": "Te",
+    "s": 11.285,
+    "e": 11.366
+   },
+   {
+    "w": "Pe",
+    "s": 11.436,
+    "e": 11.61
+   },
+   {
+    "w": "Software",
+    "s": 11.691,
+    "e": 12.225
+   },
+   {
+    "w": "olarak;",
+    "s": 12.26,
+    "e": 12.748
+   },
+   {
+    "w": "markanızı",
+    "s": 13.026,
+    "e": 13.502
+   },
+   {
+    "w": "doğru",
+    "s": 13.549,
+    "e": 13.827
+   },
+   {
+    "w": "anlatan,",
+    "s": 13.862,
+    "e": 14.512
+   },
+   {
+    "w": "hızlı",
+    "s": 14.64,
+    "e": 14.942
+   },
+   {
+    "w": "ve",
+    "s": 14.977,
+    "e": 15.07
+   },
+   {
+    "w": "kullanıcı",
+    "s": 15.128,
+    "e": 15.604
+   },
+   {
+    "w": "dostu",
+    "s": 15.639,
+    "e": 15.964
+   },
+   {
+    "w": "web",
+    "s": 16.022,
+    "e": 16.196
+   },
+   {
+    "w": "siteleri",
+    "s": 16.254,
+    "e": 16.66
+   },
+   {
+    "w": "tasarlıyoruz.",
+    "s": 16.695,
+    "e": 17.682
+   }
+  ]
+ },
+ {
+  "s": 17.856,
+  "e": 22.465,
+  "say": "Bilgisayarda, tablette, telefonda... her ekranda kusursuz.",
+  "show": "Bilgisayarda, tablette, telefonda... her ekranda kusursuz.",
+  "words": [
+   {
+    "w": "Bilgisayarda,",
+    "s": 17.856,
+    "e": 18.773
+   },
+   {
+    "w": "tablette,",
+    "s": 18.82,
+    "e": 19.621
+   },
+   {
+    "w": "telefonda...",
+    "s": 19.656,
+    "e": 20.561
+   },
+   {
+    "w": "her",
+    "s": 20.77,
+    "e": 20.933
+   },
+   {
+    "w": "ekranda",
+    "s": 21.014,
+    "e": 21.49
+   },
+   {
+    "w": "kusursuz.",
+    "s": 21.548,
+    "e": 22.465
+   }
+  ]
+ },
+ {
+  "s": 22.674,
+  "e": 26.134,
+  "say": "Yani, dijital vitrininizi yenilemenin tam zamanı.",
+  "show": "Dijital vitrininizi yenilemenin tam zamanı.",
+  "words": [
+   {
+    "w": "Yani,",
+    "s": 22.674,
+    "e": 23.185
+   },
+   {
+    "w": "dijital",
+    "s": 23.336,
+    "e": 23.766
+   },
+   {
+    "w": "vitrininizi",
+    "s": 23.812,
+    "e": 24.486
+   },
+   {
+    "w": "yenilemenin",
+    "s": 24.555,
+    "e": 25.147
+   },
+   {
+    "w": "tam",
+    "s": 25.205,
+    "e": 25.403
+   },
+   {
+    "w": "zamanı.",
+    "s": 25.472,
+    "e": 26.134
+   }
+  ]
+ },
+ {
+  "s": 26.343,
+  "e": 31.533,
+  "say": "Be Ze Te Pe Software nokta com'a girin, ücretsiz proje değerlendirmenizi hemen alın.",
+  "show": "bztpsoftware.com — ücretsiz proje değerlendirmenizi hemen alın.",
+  "words": [
+   {
+    "w": "Be",
+    "s": 26.343,
+    "e": 26.517
+   },
+   {
+    "w": "Ze",
+    "s": 26.541,
+    "e": 26.657
+   },
+   {
+    "w": "Te",
+    "s": 26.715,
+    "e": 26.819
+   },
+   {
+    "w": "Pe",
+    "s": 26.877,
+    "e": 27.051
+   },
+   {
+    "w": "Software",
+    "s": 27.133,
+    "e": 27.702
+   },
+   {
+    "w": "nokta",
+    "s": 27.76,
+    "e": 28.073
+   },
+   {
+    "w": "com'a",
+    "s": 28.119,
+    "e": 28.375
+   },
+   {
+    "w": "girin,",
+    "s": 28.433,
+    "e": 28.828
+   },
+   {
+    "w": "ücretsiz",
+    "s": 28.921,
+    "e": 29.431
+   },
+   {
+    "w": "proje",
+    "s": 29.489,
+    "e": 29.78
+   },
+   {
+    "w": "değerlendirmenizi",
+    "s": 29.826,
+    "e": 30.697
+   },
+   {
+    "w": "hemen",
+    "s": 30.743,
+    "e": 30.976
+   },
+   {
+    "w": "alın.",
+    "s": 31.034,
+    "e": 31.533
+   }
+  ]
+ }
+]
