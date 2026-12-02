@@ -51,3 +51,7 @@ bztp-web-reklam/video_sessiz.mp4
 frames/
 node_modules/
 bztp-web-reklam/final_ses_ham.wav
+jet-motoru-belgesel/frames/
+jet-motoru-belgesel/node_modules
+jet-motoru-belgesel/ses_ham.wav
+bztp-web-reklam/events.keep.json

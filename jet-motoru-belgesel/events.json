@@ -1,0 +1,227 @@
+[
+ {
+  "t": 0,
+  "name": "jet_spool",
+  "gain": 0.9
+ },
+ {
+  "t": 0.6,
+  "name": "impact",
+  "gain": 0.8
+ },
+ {
+  "t": 2.6,
+  "name": "text_hit",
+  "gain": 0.35
+ },
+ {
+  "t": 4.9,
+  "name": "whoosh_deep",
+  "gain": 0.9
+ },
+ {
+  "t": 5.2,
+  "name": "cut_open",
+  "gain": 1
+ },
+ {
+  "t": 5.4,
+  "name": "text_hit",
+  "gain": 0.35
+ },
+ {
+  "t": 6.8,
+  "name": "whoosh_fast",
+  "gain": 0.9
+ },
+ {
+  "t": 6.95,
+  "name": "glitch",
+  "gain": 0.3
+ },
+ {
+  "t": 7,
+  "name": "text_hit",
+  "gain": 0.5
+ },
+ {
+  "t": 13.6,
+  "name": "whoosh_fast",
+  "gain": 0.9
+ },
+ {
+  "t": 13.75,
+  "name": "glitch",
+  "gain": 0.3
+ },
+ {
+  "t": 13.8,
+  "name": "text_hit",
+  "gain": 0.5
+ },
+ {
+  "t": 20.4,
+  "name": "whoosh_fast",
+  "gain": 0.9
+ },
+ {
+  "t": 20.55,
+  "name": "glitch",
+  "gain": 0.3
+ },
+ {
+  "t": 20.6,
+  "name": "text_hit",
+  "gain": 0.5
+ },
+ {
+  "t": 27.8,
+  "name": "whoosh_fast",
+  "gain": 0.9
+ },
+ {
+  "t": 27.95,
+  "name": "glitch",
+  "gain": 0.3
+ },
+ {
+  "t": 28,
+  "name": "text_hit",
+  "gain": 0.5
+ },
+ {
+  "t": 34.8,
+  "name": "whoosh_fast",
+  "gain": 0.9
+ },
+ {
+  "t": 34.95,
+  "name": "glitch",
+  "gain": 0.3
+ },
+ {
+  "t": 35,
+  "name": "text_hit",
+  "gain": 0.5
+ },
+ {
+  "t": 7.2,
+  "name": "intake_wind",
+  "gain": 0.9
+ },
+ {
+  "t": 14,
+  "name": "compressor",
+  "gain": 0.8
+ },
+ {
+  "t": 16.7,
+  "name": "tick",
+  "gain": 0.5
+ },
+ {
+  "t": 21.5,
+  "name": "ignition",
+  "gain": 1
+ },
+ {
+  "t": 22.3,
+  "name": "fire_roar",
+  "gain": 0.7
+ },
+ {
+  "t": 23.5,
+  "name": "tick",
+  "gain": 0.5
+ },
+ {
+  "t": 28.2,
+  "name": "turbine",
+  "gain": 0.9
+ },
+ {
+  "t": 35.2,
+  "name": "exhaust",
+  "gain": 1
+ },
+ {
+  "t": 38.2,
+  "name": "impact",
+  "gain": 0.8
+ },
+ {
+  "t": 41.8,
+  "name": "whoosh_deep",
+  "gain": 0.9
+ },
+ {
+  "t": 42.3,
+  "name": "pop",
+  "gain": 0.5
+ },
+ {
+  "t": 43.3,
+  "name": "pop",
+  "gain": 0.5
+ },
+ {
+  "t": 44.3,
+  "name": "pop",
+  "gain": 0.5
+ },
+ {
+  "t": 45.3,
+  "name": "pop",
+  "gain": 0.5
+ },
+ {
+  "t": 44.3,
+  "name": "flyby",
+  "gain": 0.7
+ },
+ {
+  "t": 46.8,
+  "name": "riser",
+  "gain": 0.6
+ },
+ {
+  "t": 49.3,
+  "name": "impact",
+  "gain": 0.7
+ },
+ {
+  "t": 7.7,
+  "name": "pop",
+  "gain": 0.3
+ },
+ {
+  "t": 10.6,
+  "name": "pop",
+  "gain": 0.3
+ },
+ {
+  "t": 14.6,
+  "name": "pop",
+  "gain": 0.3
+ },
+ {
+  "t": 21.4,
+  "name": "pop",
+  "gain": 0.3
+ },
+ {
+  "t": 28.8,
+  "name": "pop",
+  "gain": 0.3
+ },
+ {
+  "t": 31.4,
+  "name": "pop",
+  "gain": 0.3
+ },
+ {
+  "t": 35.8,
+  "name": "pop",
+  "gain": 0.3
+ }
+]

@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Jet Motoru Nasıl Çalışır</title>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: #05070d; }
+  body { font-family: "Inter", "DejaVu Sans", sans-serif; color: #fff; }
+  canvas { position: absolute; left: 0; top: 0; }
+  #acc { display: none; }
+  #ui { position: absolute; inset: 0; z-index: 5; pointer-events: none; }
+  .stroke { text-shadow: 0 0 2px #000, 0 4px 0 #000, 3px 3px 0 #000, -3px 3px 0 #000, 3px -3px 0 #000, -3px -3px 0 #000, 0 0 30px rgba(0,0,0,.8); }
+  .y { color: #ffd23f; }
+  #title { position: absolute; left: 0; right: 0; top: 330px; text-align: center; font-weight: 900; line-height: .95; }
+  #title .a { font-size: 150px; letter-spacing: -2px; display: block; }
+  #title .b { font-size: 96px; display: block; margin-top: 10px; }
+  #tag { position: absolute; left: 70px; top: 210px; display: flex; align-items: center; gap: 22px; font-weight: 900; }
+  #tag .n { font-size: 64px; color: #0b0d14; background: #ffd23f; padding: 4px 18px; }
+  #tag .t { font-size: 64px; letter-spacing: 2px; }
+  #fact { position: absolute; left: 60px; right: 60px; top: 1380px; text-align: center; font-weight: 900; font-size: 64px; line-height: 1.15; }
+  #fact span { display: inline-block; margin: 0 8px; }
+  #big { position: absolute; left: 0; right: 0; top: 1060px; text-align: center; font-weight: 900; }
+  #big .v { font-size: 190px; color: #ffd23f; display: block; line-height: 1; }
+  #big .l { font-size: 44px; letter-spacing: 6px; display: block; margin-top: 6px; }
+  .lab { position: absolute; font-weight: 800; font-size: 34px; letter-spacing: 2px; white-space: nowrap; }
+  .lab .box { position: absolute; padding: 8px 16px; background: rgba(8,10,18,.82); border: 3px solid #ffd23f; }
+  .lab .dot { position: absolute; width: 18px; height: 18px; margin: -9px 0 0 -9px; border-radius: 50%; background: #ffd23f; box-shadow: 0 0 18px #ffd23f; }
+  svg#lines { position: absolute; inset: 0; }
+  #summary { position: absolute; left: 0; right: 0; top: 260px; text-align: center; font-weight: 900; font-size: 58px; line-height: 1.5; }
+  #summary span { display: inline-block; padding: 0 10px; margin: 6px; border: 4px solid transparent; }
+  #arrow { position: absolute; left: 0; right: 0; top: 900px; text-align: center; font-weight: 900; }
+  #end { position: absolute; left: 0; right: 0; top: 1440px; text-align: center; font-weight: 900; font-size: 60px; }
+  #fade { position: absolute; inset: 0; background: #000; opacity: 0; }
+</style>
+</head>
+<body>
+<canvas id="acc" width="1080" height="1920"></canvas>
+<div id="ui">
+  <svg id="lines" width="1080" height="1920"></svg>
+  <div id="labs"></div>
+  <div id="title" class="stroke"><span class="a">JET MOTORU</span><span class="b y">NASIL ÇALIŞIR?</span></div>
+  <div id="tag" class="stroke"><span class="n" id="tagN">01</span><span class="t" id="tagT">EMME</span></div>
+  <div id="fact" class="stroke"></div>
+  <div id="big" class="stroke"><span class="v" id="bigV"></span><span class="l" id="bigL"></span></div>
+  <div id="summary" class="stroke"></div>
+  <div id="arrow" class="stroke"></div>
+  <div id="end" class="stroke"></div>
+  <div id="fade"></div>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { BokehPass } from 'three/addons/postprocessing/BokehPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+await document.fonts.load('900 100px Inter');
+const $ = id => document.getElementById(id);
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const eio = x => x < .5 ? 4*x*x*x : 1 - Math.pow(-2*x + 2, 3) / 2;
+const eq5 = x => x < .5 ? 16*x**5 : 1 - Math.pow(-2*x + 2, 5) / 2;
+const eout = x => 1 - Math.pow(1 - x, 3);
+const back = x => { const c = 1.6; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+const P = (t, a, d) => clamp((t - a) / d);
+const lerp = (a, b, p) => a + (b - a) * p;
+const rnd = (i, k = 0) => { const x = Math.sin((i + 1) * 12.9898 + (k + 1) * 78.233) * 43758.5453; return x - Math.floor(x); };
+
+// ================= zaman çizelgesi (saniye) =================
+const T = { title: .6, hookFact: 2.6, wide: 4.9, cut: 5.2, ask: 5.4, s1: 6.8, s2: 13.6, s3: 20.4, s4: 27.8, s5: 34.8, s6: 41.8, end: 50 };
+T.ign = T.s3 + 1.2;
+window.DURATION = T.end;
+
+// ================= renderer =================
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1); renderer.setSize(1080, 1920);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = .82;
+renderer.localClippingEnabled = true;
+document.body.insertBefore(renderer.domElement, document.body.firstChild);
+const glc = renderer.domElement;
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#06080f');
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = .38;
+const camera = new THREE.PerspectiveCamera(40, 1080 / 1920, 20, 60000);
+
+const key = new THREE.DirectionalLight(0xffffff, 1.5); key.position.set(2500, 3000, 3500); scene.add(key);
+const rimL = new THREE.DirectionalLight(0x4fa8ff, 1.6); rimL.position.set(-3000, -1000, -2500); scene.add(rimL);
+const fireLight = new THREE.PointLight(0xff8a3a, 0, 2200, 1.3); fireLight.position.set(0, -40, 120); scene.add(fireLight);
+
+// kesit düzlemi: z > c olan yarı kesilir
+const clip = new THREE.Plane(new THREE.Vector3(0, 0, -1), 4000);
+const C = [clip];
+
+// arka planda blueprint ızgarası
+{
+  const cv = document.createElement('canvas'); cv.width = cv.height = 1024; const g = cv.getContext('2d');
+  const gr = g.createRadialGradient(512, 512, 50, 512, 512, 560); gr.addColorStop(0, '#0d1526'); gr.addColorStop(1, '#05070d'); g.fillStyle = gr; g.fillRect(0, 0, 1024, 1024);
+  g.strokeStyle = 'rgba(79,168,255,.10)'; g.lineWidth = 2; for (let k = 0; k <= 1024; k += 32) { g.beginPath(); g.moveTo(k, 0); g.lineTo(k, 1024); g.stroke(); g.beginPath(); g.moveTo(0, k); g.lineTo(1024, k); g.stroke(); }
+  g.strokeStyle = 'rgba(79,168,255,.18)'; for (let k = 0; k <= 1024; k += 128) { g.beginPath(); g.moveTo(k, 0); g.lineTo(k, 1024); g.stroke(); g.beginPath(); g.moveTo(0, k); g.lineTo(1024, k); g.stroke(); }
+  const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace;
+  const bg = new THREE.Mesh(new THREE.PlaneGeometry(16000, 16000), new THREE.MeshBasicMaterial({ map: tx, toneMapped: false }));
+  bg.position.set(0, 0, -3500); scene.add(bg);
+}
+
+// ================= motor geometrisi (eksen = Y, hava yukarıdan aşağı) =================
+const engine = new THREE.Group(); scene.add(engine);
+const metal = (color, rough = .3, metalness = .85, extra = {}) => new THREE.MeshStandardMaterial({ color, roughness: rough, metalness, clippingPlanes: C, clipShadows: true, side: THREE.DoubleSide, ...extra });
+const lathe = (pts, mat, seg = 96) => { const m = new THREE.Mesh(new THREE.LatheGeometry(pts.map(p => new THREE.Vector2(p[0], p[1])), seg), mat); engine.add(m); return m; };
+
+// gövde iç yarıçapı (kompresör/türbin kanat uçları buna göre)
+const casingR = y => y > 600 ? lerp(275, 285, (y - 600) / 650) : y > 150 ? lerp(258, 275, (y - 150) / 450) : y > -250 ? lerp(250, 258, (y + 250) / 400) : y > -700 ? lerp(280, 250, (-250 - y) / 450) : lerp(280, 225, (-700 - y) / 450);
+const hubR = y => y > 150 ? lerp(175, 120, (y - 150) / 1050) : y > -250 ? 165 : y > -700 ? lerp(165, 150, (-250 - y) / 450) : lerp(150, 0, clamp((-700 - y) / 650));
+
+// nacelle (dış kaporta) – kalın kabuk
+const nacMat = metal('#8f98a4', .42, .75);
+lathe([[556,1560],[590,1592],[632,1548],[652,1420],[646,1000],[618,520],[566,282],[540,300],[530,700],[534,1180],[544,1440],[556,1560]], nacMat);
+// çekirdek kaporta
+const coreMat = metal('#6f7884', .38, .85);
+{ const out = [], inn = []; for (let y = 1250; y >= -1150; y -= 50) { out.push([casingR(y) + 22 + (y < 280 ? 8 : 0), y]); inn.push([casingR(y), y]); }
+  lathe([[casingR(1250) + 4, 1262], ...out, ...inn.reverse(), [casingR(1250) + 4, 1262]], coreMat); }
+// burun konisi
+lathe([[0,1600],[50,1585],[105,1540],[150,1470],[172,1400],[178,1330],[178,1290],[0,1290]], metal('#2a2f38', .25, .7));
+// gövde göbeği (kompresör tamburu + türbin diski)
+const hubMat = metal('#8b95a3', .3, .85);
+{ const pts = [[0,1290]]; for (let y = 1290; y >= -760; y -= 40) pts.push([hubR(Math.min(y, 1200)), y]); pts.push([0, -760]); lathe(pts, hubMat); }
+// kuyruk konisi (egzoz tıkacı)
+lathe([[0,-700],[150,-720],[140,-860],[110,-1000],[70,-1150],[25,-1300],[0,-1340]], metal('#6e6258', .4, .8));
+// mil
+const shaftMat = metal('#c7ccd4', .2, .95, { emissive: new THREE.Color('#1ea7f2'), emissiveIntensity: 0 });
+const shaft = new THREE.Mesh(new THREE.CylinderGeometry(42, 42, 2100, 32), shaftMat); shaft.position.y = 270; engine.add(shaft);
+
+// ---- kanatlar ----
+const LP = new THREE.Group(), HP = new THREE.Group(); engine.add(LP, HP);
+function twistedBlade(r0, r1, chord, twist0, twist1, thick = 0) {
+  const g = new THREE.PlaneGeometry(r1 - r0, chord, 10, 3); g.translate((r0 + r1) / 2, 0, 0);
+  const p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i); const a = lerp(twist0, twist1, (x - r0) / (r1 - r0)); p.setY(i, y * Math.cos(a)); p.setZ(i, y * Math.sin(a) + Math.sin((y / chord) * Math.PI) * thick); }
+  g.computeVertexNormals(); return g;
+}
+function ring(geo, mat, n, y, parent, phase = 0) {
+  const im = new THREE.InstancedMesh(geo, mat, n); const m = new THREE.Matrix4(), q = new THREE.Quaternion();
+  for (let k = 0; k < n; k++) { q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), (k / n) * Math.PI * 2 + phase); m.compose(new THREE.Vector3(0, y, 0), q, new THREE.Vector3(1, 1, 1)); im.setMatrixAt(k, m); }
+  parent.add(im); return im;
+}
+const fanMat = metal('#9ea8b6', .22, .95);
+ring(twistedBlade(175, 538, 190, 1.0, .35, 14), fanMat, 22, 1325, LP);
+const compMat = metal('#b8c0cb', .28, .9), statMat = metal('#7d8794', .35, .85);
+const COMP = [];
+for (let k = 0; k < 11; k++) {
+  const y = lerp(1170, 190, k / 10), h = hubR(y), tp = casingR(y) - 6;
+  const rotor = ring(twistedBlade(h, tp, 42, .7, .45, 4), compMat, 38, y, k < 3 ? LP : HP, k * .2);
+  const st = ring(twistedBlade(h, tp + 4, 30, -.55, -.5, 3), statMat, 44, y - 45, engine, k * .1);
+  COMP.push(rotor);
+}
+// türbin (sıcak metal, ısıyla parlar)
+const turbMat = metal('#8a6d55', .35, .85, { emissive: new THREE.Color('#ff5a1f'), emissiveIntensity: 0 });
+const tStat = metal('#6b5546', .4, .8, { emissive: new THREE.Color('#ff5a1f'), emissiveIntensity: 0 });
+const TURB = [];
+[[-300, 1, HP], [-390, 1, HP], [-480, 0, LP], [-560, 0, LP], [-640, 0, LP], [-720, 0, LP]].forEach(([y, hp, grp], k) => {
+  const h = Math.max(140, hubR(y)), tp = casingR(y) - 6;
+  TURB.push(ring(twistedBlade(h, tp, 52, -.75, -.4, 6), turbMat, 48, y, grp, k * .3));
+  ring(twistedBlade(h, tp + 4, 34, .6, .5, 4), tStat, 40, y + 42, engine, k * .2);
+});
+// yanma odası (halka şeklinde) + yakıt enjektörleri
+const combMat = metal('#b49a7a', .45, .7, { emissive: new THREE.Color('#ff6a00'), emissiveIntensity: 0 });
+lathe([[170,150],[205,165],[240,150],[244,60],[240,-140],[228,-235],[178,-235],[166,-140],[164,40],[170,150]], combMat, 96);
+for (let k = 0; k < 20; k++) { const a = k / 20 * Math.PI * 2; const nz = new THREE.Mesh(new THREE.CylinderGeometry(9, 9, 70, 12), metal('#d0b48a', .3, .9)); nz.position.set(Math.cos(a) * 205, 190, Math.sin(a) * 205); engine.add(nz); }
+
+// ================= parçacıklar (hava akışı + alev) =================
+function sprite() { const cv = document.createElement('canvas'); cv.width = cv.height = 64; const g = cv.getContext('2d'); const gr = g.createRadialGradient(32,32,0,32,32,32); gr.addColorStop(0,'rgba(255,255,255,1)'); gr.addColorStop(.4,'rgba(255,255,255,.6)'); gr.addColorStop(1,'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0,0,64,64); const t = new THREE.CanvasTexture(cv); return t; }
+const SPR = sprite();
+function pointsObj(n, size, op = .9) {
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3));
+  geo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(n * 3), 3));
+  const mat = new THREE.PointsMaterial({ size, map: SPR, vertexColors: true, transparent: true, opacity: op, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false, clippingPlanes: C });
+  const p = new THREE.Points(geo, mat); p.frustumCulled = false; scene.add(p); return p;
+}
+const NCORE = 2600, NBY = 1600, NFIRE = 900;
+const core = pointsObj(NCORE, 17), byp = pointsObj(NBY, 14, .75), fire = pointsObj(NFIRE, 34, .9);
+// yol: s (0..1) -> y
+const SEG = [[0, 1950], [.2, 1260], [.55, 150], [.67, -235], [.79, -750], [1, -2600]];
+const yOf = s => { for (let i = 1; i < SEG.length; i++) if (s <= SEG[i][0]) return lerp(SEG[i-1][1], SEG[i][1], (s - SEG[i-1][0]) / (SEG[i][0] - SEG[i-1][0])); return SEG[SEG.length-1][1]; };
+const COL = { cold: new THREE.Color(.25, .65, 1.6), comp: new THREE.Color(1.3, 1.6, 2.2), hot: new THREE.Color(3.2, 1.6, .4), turb: new THREE.Color(3.0, 1.0, .25), exh: new THREE.Color(2.4, .7, .2), off: new THREE.Color(.35, .45, .7) };
+const tmpC = new THREE.Color();
+function updateFlow(t) {
+  const ign = clamp((t - T.ign) / .8);
+  const pos = core.geometry.attributes.position.array, col = core.geometry.attributes.color.array;
+  for (let i = 0; i < NCORE; i++) {
+    const s = (rnd(i, 1) + t * .085) % 1, y = yOf(s), f = rnd(i, 2), th = rnd(i, 3) * Math.PI * 2 + t * (y < 1200 && y > -760 ? .9 : .1);
+    let r;
+    if (y > 1260) r = lerp(f * 300, 175 + f * 100, clamp((1950 - y) / 690));
+    else if (y > -760) { const h = Math.max(hubR(y), y < 150 && y > -235 ? 172 : 0), tp = y < 150 && y > -235 ? 236 : casingR(y) - 10; r = lerp(h + 6, tp, f); }
+    else r = lerp(150 * (1 - clamp((-760 - y) / 560)) + 10, 215, f) * (1 + clamp((-1150 - y) / 1400) * .9);
+    pos[i*3] = Math.cos(th) * r; pos[i*3+1] = y; pos[i*3+2] = Math.sin(th) * r;
+    if (y > 700) tmpC.copy(COL.cold); else if (y > 150) tmpC.copy(COL.cold).lerp(COL.comp, (700 - y) / 550);
+    else { const hot = y > -235 ? COL.hot : y > -750 ? COL.turb : COL.exh; tmpC.copy(COL.comp).lerp(COL.off, .6).lerp(hot, ign); }
+    const fade = y < -1300 ? clamp(1 - (-1300 - y) / 1300) : 1;
+    col[i*3] = tmpC.r * fade; col[i*3+1] = tmpC.g * fade; col[i*3+2] = tmpC.b * fade;
+  }
+  core.geometry.attributes.position.needsUpdate = true; core.geometry.attributes.color.needsUpdate = true;
+  const bp = byp.geometry.attributes.position.array, bc = byp.geometry.attributes.color.array;
+  for (let i = 0; i < NBY; i++) {
+    const s = (rnd(i, 5) + t * .12) % 1, y = lerp(1950, -1400, s), f = rnd(i, 6), th = rnd(i, 7) * Math.PI * 2 + t * .2;
+    let r = y > 1260 ? lerp(f * 520, 305 + f * 225, clamp((1950 - y) / 690)) : y > 280 ? 305 + f * 225 : (305 + f * 225) * (1 + (280 - y) / 4000);
+    bp[i*3] = Math.cos(th) * r; bp[i*3+1] = y; bp[i*3+2] = Math.sin(th) * r;
+    const fade = y < 280 ? clamp(1 - (280 - y) / 1500) : 1;
+    bc[i*3] = .35 * fade; bc[i*3+1] = .8 * fade; bc[i*3+2] = 1.5 * fade;
+  }
+  byp.geometry.attributes.position.needsUpdate = true; byp.geometry.attributes.color.needsUpdate = true;
+  // alev
+  const fp = fire.geometry.attributes.position.array, fc = fire.geometry.attributes.color.array;
+  for (let i = 0; i < NFIRE; i++) {
+    const life = (rnd(i, 8) + t * 1.6) % 1, th = rnd(i, 9) * Math.PI * 2 + Math.sin(t * 3 + i) * .05;
+    const r = lerp(178, 232, rnd(i, 10)) + Math.sin(t * 9 + i) * 5, y = lerp(140, -225, life);
+    fp[i*3] = Math.cos(th) * r; fp[i*3+1] = y; fp[i*3+2] = Math.sin(th) * r;
+    const fl = (1 - life) * ign * (.7 + .3 * Math.sin(t * 20 + i * 1.7));
+    fc[i*3] = 3.5 * fl; fc[i*3+1] = (1.1 + (1 - life) * 1.2) * fl; fc[i*3+2] = .25 * fl;
+  }
+  fire.geometry.attributes.position.needsUpdate = true; fire.geometry.attributes.color.needsUpdate = true;
+  plume.material.opacity = ign * (.28 + .06 * Math.sin(t * 23)); plume.material.color.setScalar(1.3);
+  fireLight.intensity = ign * (5 + Math.sin(t * 17) * 1.2 + Math.sin(t * 7.3) * .8) * 1.4;
+  combMat.emissiveIntensity = ign * (.35 + .08 * Math.sin(t * 13));
+  turbMat.emissiveIntensity = ign * (.22 + .05 * Math.sin(t * 9)) + ign * .25 * (P(t, T.s4, 1) * (1 - P(t, T.s5, 1)));
+  tStat.emissiveIntensity = turbMat.emissiveIntensity * .7;
+}
+
+// egzoz ısı parlaması
+const plume = new THREE.Mesh(new THREE.CylinderGeometry(200, 380, 1500, 48, 1, true), new THREE.MeshBasicMaterial({ map: (() => { const cv = document.createElement('canvas'); cv.width = 8; cv.height = 256; const g = cv.getContext('2d'); const gr = g.createLinearGradient(0,0,0,256); gr.addColorStop(0,'rgba(255,150,60,.55)'); gr.addColorStop(1,'rgba(255,80,20,0)'); g.fillStyle = gr; g.fillRect(0,0,8,256); return new THREE.CanvasTexture(cv); })(), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false }));
+plume.position.y = -1150 - 750; scene.add(plume);
+// ================= post-prodüksiyon =================
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, camera));
+const bokeh = new BokehPass(scene, camera, { focus: 3000, aperture: 0.0000035, maxblur: 0.008 });
+composer.addPass(bokeh);
+composer.addPass(new UnrealBloomPass(new THREE.Vector2(540, 960), .9, .55, 1.25));
+const FX = new ShaderPass({
+  uniforms: { tDiffuse: { value: null }, uTime: { value: 0 }, uCA: { value: 0 }, uFlash: { value: 0 }, uGrade: { value: 0 } },
+  vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }`,
+  fragmentShader: `uniform sampler2D tDiffuse; uniform float uTime, uCA, uFlash, uGrade; varying vec2 vUv;
+    float rnd(vec2 p){ return fract(sin(dot(p, vec2(12.9898,78.233)) + uTime*7.13) * 43758.5453); }
+    void main(){ vec2 d = vUv - .5; float ca = uCA * (.002 + length(d) * .02);
+      vec3 col = vec3(texture2D(tDiffuse, vUv + d*ca*4.).r, texture2D(tDiffuse, vUv).g, texture2D(tDiffuse, vUv - d*ca*4.).b);
+      col *= mix(1., smoothstep(1.0, .2, length(d * vec2(1., .72))), .7);
+      col = mix(col, col * vec3(1.12, .98, .86), uGrade);          // sıcak renk derecelendirmesi (yanma)
+      col += (rnd(vUv * 1000.) - .5) * .05;
+      col = mix(col, vec3(1.), uFlash);
+      gl_FragColor = vec4(col, 1.); }`,
+});
+composer.addPass(FX);
+composer.addPass(new OutputPass());
+
+// ================= kamera çekimleri =================
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+const SHOTS = [
+  { s: 0,    a: [V(1000, 3600, 1800), V(0, 1350, 0)],  b: [V(750, 3200, 1450), V(0, 1350, 0)] },     // kanca: girişe alttan 3/4
+  { s: T.wide, a: [V(0, 250, 5400), V(0, 100, 0)],  b: [V(0, 220, 5050), V(0, 100, 0)] },        // kesit geniş
+  { s: T.s1, a: [V(700, 1900, 2200), V(0, 1250, 0)], b: [V(500, 1700, 1900), V(0, 1150, 0)] },     // EMME
+  { s: T.s2, a: [V(500, 1000, 1900), V(0, 850, 0)],  b: [V(450, 450, 1800), V(0, 350, 0)] },       // SIKIŞTIRMA (aşağı pan)
+  { s: T.s3, a: [V(450, 150, 1500), V(0, -30, 0)],    b: [V(350, 60, 1300), V(0, -50, 0)] },         // YANMA
+  { s: T.s4, a: [V(500, -300, 1600), V(0, -480, 0)], b: [V(380, -600, 1450), V(0, -520, 0)] },      // TÜRBİN
+  { s: T.s5, a: [V(1100, -2300, 2200), V(0, -1200, 0)], b: [V(850, -2050, 1850), V(0, -1150, 0)] }, // EGZOZ
+  { s: T.s6, a: [V(0, -250, 6200), V(0, -250, 0)],   b: [V(0, -250, 5700), V(0, -250, 0)] },        // kapanış
+];
+const TRANS = .75;
+function shotPose(i, t) {
+  const sh = SHOTS[i], e = i + 1 < SHOTS.length ? SHOTS[i + 1].s : T.end;
+  const p = eio(clamp((t - sh.s) / (e - sh.s)));
+  return { pos: sh.a[0].clone().lerp(sh.b[0], p), look: sh.a[1].clone().lerp(sh.b[1], p) };
+}
+function camAt(t) {
+  for (let i = 1; i < SHOTS.length; i++) {
+    const B = SHOTS[i].s, a = B - TRANS / 2, b = B + TRANS / 2;
+    if (t >= a && t < b) { const p = eq5((t - a) / TRANS), A0 = shotPose(i - 1, a), A1 = shotPose(i, b);
+      return { pos: A0.pos.lerp(A1.pos, p), look: A0.look.lerp(A1.look, p), speed: Math.sin(Math.PI * p), trans: true }; }
+  }
+  let i = 0; for (let k = 0; k < SHOTS.length; k++) if (t >= SHOTS[k].s) i = k;
+  const ps = shotPose(i, t); return { ...ps, speed: 0, trans: false };
+}
+
+// ================= metin katmanı =================
+function words(el, html, t, start, per = .12, hl = []) {
+  const ws = html.split(' ');
+  el.innerHTML = ws.map((w, i) => { const q = P(t, start + i * per, .2); return `<span class="${hl.includes(i) ? 'y' : ''}" style="opacity:${q};transform:translateY(${(1-eout(q))*24}px) scale(${.7 + .3*back(q)})">${w}</span>`; }).join(' ');
+}
+const FACTS = [
+  [T.hookFact, T.wide - .1, 'Saniyede 1 tondan fazla havayı yutar.', [1, 2, 3]],
+  [T.ask, T.s1 - .2, 'Peki içeride ne oluyor?', [3]],
+  [T.s1 + .6, T.s1 + 3.3, 'Dev fan havayı içeri çeker.', [0, 1]],
+  [T.s1 + 3.4, T.s2 - .3, 'Havanın çoğu motorun etrafından dolaşır ve itkinin büyük kısmını sağlar.', [6, 7, 8]],
+  [T.s2 + .6, T.s2 + 3.0, 'Onlarca kanat kademesi havayı sıkıştırır.', [0, 1, 2]],
+  [T.s3 + .6, T.s3 + 3.0, 'Yakıt püskürtülür ve ateşlenir.', [0, 3]],
+  [T.s4 + .6, T.s4 + 3.3, 'Sıcak gaz türbin kanatlarını döndürür.', [0, 1, 2]],
+  [T.s4 + 3.4, T.s5 - .3, 'Türbin, aynı mil ile fanı ve kompresörü çevirir.', [2, 3]],
+  [T.s5 + .6, T.s5 + 3.3, 'Gaz büyük bir hızla dışarı fırlar.', [3]],
+  [T.s6 + 5.0, T.end, 'Hepsi aynı anda, hiç durmadan.', [1, 2]],
+];
+const BIG = [[T.s2 + 3.1, T.s3 - .3, 40, '×', 'KATA KADAR BASINÇ'], [T.s3 + 3.1, T.s4 - .3, 1500, '°C', 'SICAKLIK']];
+const CH = [[T.s1, '01', 'EMME'], [T.s2, '02', 'SIKIŞTIRMA'], [T.s3, '03', 'YANMA'], [T.s4, '04', 'TÜRBİN'], [T.s5, '05', 'EGZOZ']];
+// parçaları gösteren etiketler: [başlangıç, bitiş, 3B nokta, yazı, kutu ofseti]
+const LABS = [
+  [T.s1 + .9, T.s2 - .2, V(-420, 1325, -120), 'FAN', [-330, -170]],
+  [T.s1 + 3.8, T.s2 - .2, V(-420, 700, -100), 'BYPASS AKIŞI', [-340, 120]],
+  [T.s2 + 1.0, T.s3 - .2, V(-230, 650, -60), 'KOMPRESÖR', [-390, -150]],
+  [T.s3 + 1.0, T.s4 - .2, V(-200, -40, -60), 'YANMA ODASI', [-430, -230]],
+  [T.s4 + 1.0, T.s5 - .2, V(-230, -500, -60), 'TÜRBİN', [-380, -200]],
+  [T.s4 + 3.6, T.s5 - .2, V(0, -150, 0), 'MİL', [300, 160]],
+  [T.s5 + 1.0, T.s6 - .2, V(-120, -1250, -60), 'EGZOZ', [-380, -260]],
+];
+$('labs').innerHTML = LABS.map((l, i) => `<div class="lab" id="lab${i}"><div class="dot"></div><div class="box">${l[3]}</div></div>`).join('');
+const tv = new THREE.Vector3();
+function toScreen(v) { tv.copy(v).project(camera); return [(tv.x + 1) / 2 * 1080, (1 - tv.y) / 2 * 1920]; }
+const SUM = ['EMME', 'SIKIŞTIRMA', 'YANMA', 'EGZOZ'];
+
+function ui(t) {
+  // başlık
+  const tp = P(t, T.title, .5), to = P(t, T.hookFact - .3, .4);
+  $('title').style.opacity = tp * (1 - to); $('title').style.transform = `scale(${.6 + .4 * back(tp)})`;
+  // olgular
+  let html = ''; const f = $('fact');
+  for (const [a, b, txt, hl] of FACTS) if (t >= a && t < b) { words(f, txt, t, a, .1, hl); f.style.opacity = clamp((b - t) / .25); html = 'x'; }
+  if (!html) f.innerHTML = '';
+  f.style.top = t >= T.s6 ? '1460px' : '1380px';
+  // büyük sayaç
+  const bg = $('big'); bg.style.opacity = 0;
+  for (const [a, b, v, unit, lbl] of BIG) if (t >= a && t < b) {
+    const q = eout(P(t, a, 1.2)); $('bigV').textContent = Math.round(v * q).toLocaleString('tr-TR') + unit; $('bigL').textContent = lbl;
+    bg.style.opacity = clamp((t - a) / .2) * clamp((b - t) / .25); bg.style.transform = `scale(${.8 + .2 * back(P(t, a, .4))})`; }
+  // bölüm etiketi
+  const tg = $('tag'); tg.style.opacity = 0;
+  for (let i = 0; i < CH.length; i++) { const [a, n, nm] = CH[i], b = i + 1 < CH.length ? CH[i + 1][0] : T.s6;
+    if (t >= a && t < b) { $('tagN').textContent = n; $('tagT').textContent = nm; const q = P(t, a + .15, .35);
+      const gl = (t > a + .15 && t < a + .35) ? (Math.floor(t * 50) % 2 ? 12 : -12) : 0;
+      tg.style.opacity = q * clamp((b - t) / .3); tg.style.transform = `translateX(${(1 - eout(q)) * -300 + gl}px)`; } }
+  // etiketler
+  let lines = '';
+  LABS.forEach((l, i) => { const el = $('lab' + i), [a, b, p3, , off] = l;
+    if (t < a || t > b) { el.style.display = 'none'; return; }
+    const [sx, sy] = toScreen(p3), q = eout(P(t, a, .45)) * clamp((b - t) / .25);
+    el.style.display = 'block'; el.style.left = sx + 'px'; el.style.top = sy + 'px'; el.style.opacity = q;
+    let bx = off[0] * eout(P(t, a, .45)), by = off[1] * eout(P(t, a, .45)); bx = clamp(sx + bx, 30, 760) - sx; by = clamp(sy + by, 330, 1300) - sy;
+    el.querySelector('.box').style.left = bx + 'px'; el.querySelector('.box').style.top = by + 'px';
+    lines += `<line x1="${sx}" y1="${sy}" x2="${sx + bx + (off[0] < 0 ? 150 : 10)}" y2="${sy + by + 26}" stroke="#ffd23f" stroke-width="4" opacity="${q}"/>`; });
+  $('lines').innerHTML = lines;
+  // itki oku
+  const ar = $('arrow'), aq = P(t, T.s5 + 3.4, .5);
+  ar.style.opacity = t >= T.s5 + 3.4 && t < T.s6 - .2 ? aq * clamp((T.s6 - .2 - t) / .3) : 0;
+  ar.innerHTML = `<div style="font-size:200px;line-height:1;color:#ffd23f;transform:translateY(${-Math.sin(t*6)*12}px)">▲</div><div style="font-size:120px">İTKİ</div><div style="font-size:48px;margin-top:20px">Etki = Tepki</div>`;
+  ar.style.transform = `scale(${.6 + .4 * back(aq)})`;
+  // özet
+  const sm = $('summary');
+  if (t >= T.s6 + .4) { sm.style.opacity = clamp((T.end - .6 - t) / .4);
+    sm.innerHTML = SUM.map((w, i) => { const a = T.s6 + .5 + i * 1.0, q = P(t, a, .3), on = t >= a && t < a + 1.0;
+      return `<span style="opacity:${.25 + .75 * q};border-color:${on ? '#ffd23f' : 'transparent'};color:${on ? '#ffd23f' : '#fff'}">${w}</span>`; }).join('<br>');
+  } else sm.style.opacity = 0;
+  $('fade').style.opacity = P(t, T.end - .7, .7);
+}
+
+// ================= sahne güncelle =================
+function animate(t) {
+  const spin = (a, b, s) => a + (b - a) * s;
+  // motor devri: kanca boyunca hızlanır
+  const rpm = lerp(.4, 1, eout(P(t, 0, 4)));
+  LP.rotation.y = -(t * 3.2 - (1 - rpm) * 2) ; HP.rotation.y = -(t * 6.5);
+  // kesit açılır
+  clip.constant = lerp(4000, 0, eio(P(t, T.cut, 1.3)));
+  shaftMat.emissiveIntensity = (t > T.s4 + 3.4 && t < T.s5) ? 1.2 * (0.5 + 0.5 * Math.sin((t - T.s4) * 8)) : 0;
+  engine.rotation.y = Math.sin(t * .15) * .05;
+  updateFlow(t);
+  // özet: bölüm parlaması
+  FX.uniforms.uGrade.value = P(t, T.ign, .5) * (1 - P(t, T.s4, 1)) * .8;
+}
+
+function draw(t) {
+  animate(t);
+  const c = camAt(t);
+  camera.position.copy(c.pos); camera.lookAt(c.look); camera.updateProjectionMatrix();
+  bokeh.uniforms.focus.value = c.pos.distanceTo(c.look);
+  FX.uniforms.uTime.value = t; FX.uniforms.uCA.value = c.speed * 2.2;
+  FX.uniforms.uFlash.value = Math.pow(clamp(1 - Math.abs(t - T.ign - .05) / .18), 2) * .55;
+  composer.render();
+  return c;
+}
+const acc = $('acc'), actx = acc.getContext('2d');
+window.renderFrame = (t, dt = 1 / 30) => {
+  const c0 = camAt(t); const n = c0.trans ? 6 : 1;
+  if (n === 1) { draw(t); acc.style.display = 'none'; }
+  else { for (let i = 0; i < n; i++) { draw(t - dt * .5 * (1 - i / (n - 1))); actx.globalAlpha = 1 / (i + 1); actx.drawImage(glc, 0, 0); } actx.globalAlpha = 1; acc.style.display = 'block'; }
+  ui(t); return n;
+};
+
+// ================= ses efekti olayları =================
+const EV = []; const ev = (t, name, gain = 1) => EV.push({ t: +t.toFixed(3), name, gain });
+ev(0, 'jet_spool', .9); ev(T.title, 'impact', .8); ev(T.hookFact, 'text_hit', .35);
+ev(T.wide, 'whoosh_deep', .9); ev(T.cut, 'cut_open', 1); ev(T.ask, 'text_hit', .35);
+CH.forEach(([a]) => { ev(a, 'whoosh_fast', .9); ev(a + .15, 'glitch', .3); ev(a + .2, 'text_hit', .5); });
+ev(T.s1 + .4, 'intake_wind', .9); ev(T.s2 + .4, 'compressor', .8); ev(T.s2 + 3.1, 'tick', .5);
+ev(T.ign - .1, 'ignition', 1); ev(T.ign + .7, 'fire_roar', .7); ev(T.s3 + 3.1, 'tick', .5);
+ev(T.s4 + .4, 'turbine', .9); ev(T.s5 + .4, 'exhaust', 1); ev(T.s5 + 3.4, 'impact', .8);
+ev(T.s6, 'whoosh_deep', .9); [0, 1, 2, 3].forEach(i => ev(T.s6 + .5 + i, 'pop', .5));
+ev(T.s6 + 2.5, 'flyby', .7); ev(T.end - 3.2, 'riser', .6); ev(T.end - .7, 'impact', .7);
+LABS.forEach(l => ev(l[0], 'pop', .3));
+window.EVENTS = EV; window.T = T;
+window.ready = true;
+renderFrame(0);
+</script>
+</body>
+</html>
