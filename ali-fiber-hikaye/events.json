@@ -1,0 +1,172 @@
+[
+ {
+  "t": 0,
+  "name": "tv_match",
+  "gain": 0.5
+ },
+ {
+  "t": 6.7,
+  "name": "crowd_tense",
+  "gain": 0.7
+ },
+ {
+  "t": 9.55,
+  "name": "signal_lost",
+  "gain": 1
+ },
+ {
+  "t": 9.85,
+  "name": "crowd_groan",
+  "gain": 1
+ },
+ {
+  "t": 9.6,
+  "name": "impact",
+  "gain": 0.7
+ },
+ {
+  "t": 12.986,
+  "name": "whoosh_deep",
+  "gain": 0.9
+ },
+ {
+  "t": 15.586,
+  "name": "excavator",
+  "gain": 0.9
+ },
+ {
+  "t": 18.656,
+  "name": "cable_snap",
+  "gain": 1.1
+ },
+ {
+  "t": 18.706,
+  "name": "impact",
+  "gain": 0.5
+ },
+ {
+  "t": 20.506,
+  "name": "whoosh_fast",
+  "gain": 0.8
+ },
+ {
+  "t": 20.606,
+  "name": "alarm",
+  "gain": 0.8
+ },
+ {
+  "t": 23.816,
+  "name": "whip",
+  "gain": 0.7
+ },
+ {
+  "t": 23.916,
+  "name": "phone_ring",
+  "gain": 0.9
+ },
+ {
+  "t": 29.208,
+  "name": "click",
+  "gain": 0.4
+ },
+ {
+  "t": 35.01,
+  "name": "whoosh_deep",
+  "gain": 0.8
+ },
+ {
+  "t": 35.01,
+  "name": "thunder",
+  "gain": 0.6
+ },
+ {
+  "t": 35.21,
+  "name": "van_door",
+  "gain": 0.6
+ },
+ {
+  "t": 42.35,
+  "name": "whip",
+  "gain": 0.7
+ },
+ {
+  "t": 46.61,
+  "name": "otdr_scan",
+  "gain": 0.9
+ },
+ {
+  "t": 50.21,
+  "name": "pop",
+  "gain": 0.6
+ },
+ {
+  "t": 52.41,
+  "name": "whoosh_fast",
+  "gain": 0.7
+ },
+ {
+  "t": 55.43,
+  "name": "cleaver",
+  "gain": 1
+ },
+ {
+  "t": 61.92,
+  "name": "fusion_arc",
+  "gain": 1.1
+ },
+ {
+  "t": 64.47,
+  "name": "pop",
+  "gain": 0.5
+ },
+ {
+  "t": 68.21,
+  "name": "success",
+  "gain": 0.9
+ },
+ {
+  "t": 69.85,
+  "name": "whoosh_deep",
+  "gain": 0.8
+ },
+ {
+  "t": 71.17,
+  "name": "light_flow",
+  "gain": 1
+ },
+ {
+  "t": 72.95,
+  "name": "whoosh_fast",
+  "gain": 0.8
+ },
+ {
+  "t": 73.25,
+  "name": "tv_match",
+  "gain": 0.5
+ },
+ {
+  "t": 74.45,
+  "name": "crowd_goal",
+  "gain": 1.1
+ },
+ {
+  "t": 74.55,
+  "name": "impact",
+  "gain": 0.6
+ },
+ {
+  "t": 76.758,
+  "name": "whip",
+  "gain": 0.6
+ },
+ {
+  "t": 82.396,
+  "name": "whoosh_deep",
+  "gain": 0.8
+ },
+ {
+  "t": 87.736,
+  "name": "impact",
+  "gain": 0.5
+ }
+]

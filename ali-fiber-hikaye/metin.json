@@ -1,0 +1,16 @@
+[
+ {"who": "N", "say": "Saat dokuz. Bütün mahalle, maçın başında.", "show": "Saat 21:00. Bütün mahalle maçın başında."},
+ {"who": "N", "say": "Son dakika... penaltı... ve tam o anda...", "show": "Son dakika… penaltı… ve tam o anda…"},
+ {"who": "N", "say": "internet gitti.", "show": "İNTERNET GİTTİ."},
+ {"who": "N", "say": "Sebebi mi? Sokaktaki bir kazı, yerin altındaki fiber kabloyu koparmış.", "show": "Sebebi mi? Sokaktaki bir kazı, yerin altındaki fiber kabloyu koparmış."},
+ {"who": "N", "say": "Arıza merkezinde alarm çalıyor. Ve bir telefon... Ali'nin telefonu.", "show": "Arıza merkezinde alarm çalıyor. Ve bir telefon… Ali'nin telefonu."},
+ {"who": "A", "say": "Alo? Tamam abi, hemen yoldayım.", "show": "Alo? Tamam abi, hemen yoldayım."},
+ {"who": "N", "say": "Ali bir fiber teknisyeni. Gece, yağmur, fark etmez... o hep sahada.", "show": "Ali bir fiber teknisyeni. Gece, yağmur, fark etmez… o hep sahada."},
+ {"who": "N", "say": "Önce arızanın yerini buluyor. Bu cihaz, kabloya ışık gönderip kopukluğun tam mesafesini ölçüyor: üç yüz kırk yedi metre.", "show": "Önce arızanın yerini buluyor. Bu cihaz kabloya ışık gönderip kopukluğun tam mesafesini ölçüyor: 347 metre."},
+ {"who": "N", "say": "Kopan uçları temizliyor, milimetrik olarak kesiyor.", "show": "Kopan uçları temizliyor, milimetrik olarak kesiyor."},
+ {"who": "N", "say": "Ve füzyon ek makinesi, saç teli inceliğindeki iki camı, elektrik arkıyla birleştiriyor.", "show": "Ve füzyon ek makinesi, saç teli inceliğindeki iki camı elektrik arkıyla birleştiriyor."},
+ {"who": "N", "say": "Ek kaybı: sıfır virgül sıfır iki desibel. Kusursuz.", "show": "Ek kaybı: 0,02 dB. Kusursuz."},
+ {"who": "N", "say": "Ve ışık... yeniden akmaya başlıyor.", "show": "Ve ışık… yeniden akmaya başlıyor."},
+ {"who": "A", "say": "Hat geri geldi. Herkese iyi maçlar!", "show": "Hat geri geldi. Herkese iyi maçlar!"},
+ {"who": "N", "say": "Siz internete bağlanırken, birileri gecenin bir yarısı, sizin için sahada.", "show": "Siz internete bağlanırken, birileri gecenin bir yarısı sizin için sahada."}
+]
