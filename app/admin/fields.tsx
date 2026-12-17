@@ -9,6 +9,7 @@ type FieldProps = {
   value: unknown;
   onChange: (value: unknown) => void;
   prefix?: string;
+  anchorId?: string;
 };
 
 function asString(value: unknown): string {
@@ -278,9 +279,10 @@ function ListField({ field, value, onChange }: FieldProps) {
   );
 }
 
-function FieldRenderer({ field, value, onChange, prefix = '' }: FieldProps) {
+function FieldRenderer({ field, value, onChange, prefix = '', anchorId }: FieldProps) {
   const inputId = `field-${prefix ? `${prefix}-` : ''}${field.key}`.replace(/\./g, '-');
   const wrapperClass = `af-field${field.width === 'half' ? ' af-field--half' : ''}`;
+  const anchor = anchorId ? { id: anchorId, tabIndex: -1 } : undefined;
   const hint = field.hint ? <small className="af-hint">{field.hint}</small> : null;
   const label = (
     <div className="af-label">
@@ -292,7 +294,7 @@ function FieldRenderer({ field, value, onChange, prefix = '' }: FieldProps) {
   if (field.kind === 'toggle') {
     const checked = Boolean(value);
     return (
-      <div className={wrapperClass}>
+      <div className={wrapperClass} {...anchor}>
         <button
           id={inputId}
           type="button"
@@ -318,7 +320,7 @@ function FieldRenderer({ field, value, onChange, prefix = '' }: FieldProps) {
 
   if (field.kind === 'image') {
     return (
-      <div className={wrapperClass}>
+      <div className={wrapperClass} {...anchor}>
         {label}
         <ImageField field={field} value={value} onChange={onChange} prefix={prefix} />
       </div>
@@ -327,7 +329,7 @@ function FieldRenderer({ field, value, onChange, prefix = '' }: FieldProps) {
 
   if (field.kind === 'strings') {
     return (
-      <div className={wrapperClass}>
+      <div className={wrapperClass} {...anchor}>
         {label}
         <StringsField field={field} value={value} onChange={onChange} prefix={prefix} />
       </div>
@@ -336,7 +338,7 @@ function FieldRenderer({ field, value, onChange, prefix = '' }: FieldProps) {
 
   if (field.kind === 'list') {
     return (
-      <div className={`${wrapperClass} af-field--list`}>
+      <div className={`${wrapperClass} af-field--list`} {...anchor}>
         {label}
         <ListField field={field} value={value} onChange={onChange} prefix={prefix} />
       </div>
@@ -346,7 +348,7 @@ function FieldRenderer({ field, value, onChange, prefix = '' }: FieldProps) {
   if (field.kind === 'object') {
     const objectValue = asObject(value);
     return (
-      <div className={wrapperClass}>
+      <div className={wrapperClass} {...anchor}>
         {label}
         <div className="af-object">
           {(field.fields || []).map((sub) => (
@@ -365,7 +367,7 @@ function FieldRenderer({ field, value, onChange, prefix = '' }: FieldProps) {
 
   if (field.kind === 'select') {
     return (
-      <div className={wrapperClass}>
+      <div className={wrapperClass} {...anchor}>
         {label}
         <select
           id={inputId}
@@ -385,7 +387,7 @@ function FieldRenderer({ field, value, onChange, prefix = '' }: FieldProps) {
   if (field.kind === 'color') {
     const color = /^#[0-9a-fA-F]{6}$/.test(asString(value)) ? asString(value) : '#c6f24e';
     return (
-      <div className={wrapperClass}>
+      <div className={wrapperClass} {...anchor}>
         {label}
         <div className="af-color">
           <input
@@ -408,7 +410,7 @@ function FieldRenderer({ field, value, onChange, prefix = '' }: FieldProps) {
 
   if (field.kind === 'textarea') {
     return (
-      <div className={wrapperClass}>
+      <div className={wrapperClass} {...anchor}>
         {label}
         <textarea
           id={inputId}
@@ -422,7 +424,7 @@ function FieldRenderer({ field, value, onChange, prefix = '' }: FieldProps) {
   }
 
   return (
-    <div className={wrapperClass}>
+    <div className={wrapperClass} {...anchor}>
       {label}
       <input
         id={inputId}

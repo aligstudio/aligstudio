@@ -17,6 +17,9 @@ const securityHeaders = [
 
 const nextConfig = {
   poweredByHeader: false,
+  outputFileTracingIncludes: {
+    '/opengraph-image': ['./app/fonts/alig-social-*.woff', './public/logo.png']
+  },
   images: {
     remotePatterns: [
       { protocol: 'https', hostname: '**.public.blob.vercel-storage.com' },

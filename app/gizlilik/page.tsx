@@ -2,16 +2,18 @@ import type { Metadata } from 'next';
 import { SiteFooter } from '@/components/SiteFooter';
 import { SiteHeader } from '@/components/SiteHeader';
 import { getContent } from '@/lib/content';
+import { pageMetadata } from '@/lib/metadata';
 
 export const dynamic = 'force-dynamic';
 
 export async function generateMetadata(): Promise<Metadata> {
-  return {
+  const content = await getContent();
+  return pageMetadata(content, {
     title: 'Gizlilik & Çerez Politikası',
     description:
       'ALIG Studio gizlilik ve çerez politikası: kullanılan zorunlu çerezler ve veri işleme ilkelerimiz.',
-    alternates: { canonical: '/gizlilik' }
-  };
+    path: '/gizlilik'
+  });
 }
 
 export default async function PrivacyPage() {
@@ -20,7 +22,7 @@ export default async function PrivacyPage() {
   return (
     <>
       <SiteHeader content={content} />
-      <main id="main" className="legal-page">
+      <main id="main" tabIndex={-1} className="legal-page">
         <div className="container legal-page__inner">
           <p className="eyebrow">
             <i aria-hidden="true" /> Yasal

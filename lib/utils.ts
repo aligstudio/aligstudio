@@ -68,8 +68,14 @@ export function hexToRgb(hex: string): { r: number; g: number; b: number } {
 /** Black or white text, whichever is readable on the given background. */
 export function contrastInk(hex: string): string {
   const { r, g, b } = hexToRgb(hex);
-  const yiq = (r * 299 + g * 587 + b * 114) / 1000;
-  return yiq >= 150 ? '#0a0b08' : '#f7f7f2';
+  const [red, green, blue] = [r, g, b].map((channel) => {
+    const value = channel / 255;
+    return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+  });
+  const luminance = 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+  const contrastWithBlack = (luminance + 0.05) / 0.05;
+  const contrastWithWhite = 1.05 / (luminance + 0.05);
+  return contrastWithBlack >= contrastWithWhite ? '#000000' : '#ffffff';
 }
 
 const UNSAFE_PROTOCOL = /^\s*(?:javascript|data|vbscript|file):/i;

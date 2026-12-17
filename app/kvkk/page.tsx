@@ -2,16 +2,18 @@ import type { Metadata } from 'next';
 import { SiteFooter } from '@/components/SiteFooter';
 import { SiteHeader } from '@/components/SiteHeader';
 import { getContent } from '@/lib/content';
+import { pageMetadata } from '@/lib/metadata';
 
 export const dynamic = 'force-dynamic';
 
 export async function generateMetadata(): Promise<Metadata> {
-  return {
+  const content = await getContent();
+  return pageMetadata(content, {
     title: 'KVKK Aydınlatma Metni',
     description:
       'ALIG Studio tarafından 6698 sayılı Kişisel Verilerin Korunması Kanunu kapsamında aydınlatma metni.',
-    alternates: { canonical: '/kvkk' }
-  };
+    path: '/kvkk'
+  });
 }
 
 export default async function KvkkPage() {
@@ -20,7 +22,7 @@ export default async function KvkkPage() {
   return (
     <>
       <SiteHeader content={content} />
-      <main id="main" className="legal-page">
+      <main id="main" tabIndex={-1} className="legal-page">
         <div className="container legal-page__inner">
           <p className="eyebrow">
             <i aria-hidden="true" /> Yasal

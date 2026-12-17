@@ -23,6 +23,7 @@ export type ServiceItem = {
   icon: string;
   title: string;
   description: string;
+  details?: string;
   tags: string[];
 };
 

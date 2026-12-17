@@ -1,10 +1,13 @@
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import { ImageResponse } from 'next/og';
 import { getContent } from '@/lib/content';
 import { resolveImageSrc } from '@/lib/og-assets';
 import { DEFAULT_LOGO_DATA_URI } from '@/lib/logo-data';
-import { contrastInk, hexToRgb, SITE_URL } from '@/lib/utils';
+import { hexToRgb, SITE_URL } from '@/lib/utils';
 
 export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
 export const alt = 'Yaratıcı teknoloji stüdyosu';
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
@@ -16,9 +19,13 @@ export default async function OpengraphImage() {
   const textInk = content.brand.ink || '#f2f2ec';
   const muted = content.brand.muted || '#b3b8b1';
   const { r, g, b } = hexToRgb(accent);
-  const accentInk = contrastInk(accent);
   const host = new URL(SITE_URL).host.replace(/^www\./, '').toUpperCase();
-  const logoSrc = (await resolveImageSrc(content.brand.logoImage)) || DEFAULT_LOGO_DATA_URI;
+  const [logo, regular, semibold] = await Promise.all([
+    resolveImageSrc(content.brand.logoImage),
+    readFile(join(process.cwd(), 'app/fonts/alig-social-400.woff')),
+    readFile(join(process.cwd(), 'app/fonts/alig-social-600.woff'))
+  ]);
+  const logoSrc = logo || DEFAULT_LOGO_DATA_URI;
 
   return new ImageResponse(
     (
@@ -33,7 +40,7 @@ export default async function OpengraphImage() {
           backgroundColor: bg,
           backgroundImage: `radial-gradient(900px 500px at 90% 0%, rgba(${r},${g},${b},0.16), transparent 60%)`,
           color: textInk,
-          fontFamily: 'sans-serif'
+          fontFamily: 'ALIG Social'
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
@@ -103,7 +110,6 @@ export default async function OpengraphImage() {
               lineHeight: 1,
               letterSpacing: -3,
               color: accent,
-              fontStyle: 'italic',
               maxWidth: 1000
             }}
           >
@@ -127,25 +133,15 @@ export default async function OpengraphImage() {
               {tag.toLocaleUpperCase('tr-TR')}
             </span>
           ))}
-          <span
-            style={{
-              marginLeft: 'auto',
-              width: 64,
-              height: 64,
-              borderRadius: 999,
-              background: accent,
-              color: accentInk,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              fontSize: 28
-            }}
-          >
-            ↗
-          </span>
         </div>
       </div>
     ),
-    { ...size }
+    {
+      ...size,
+      fonts: [
+        { name: 'ALIG Social', data: regular, weight: 400 },
+        { name: 'ALIG Social', data: semibold, weight: 600 }
+      ]
+    }
   );
 }

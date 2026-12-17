@@ -62,23 +62,8 @@ export function AdminLogin({ brand }: { brand: SiteContent['brand'] }) {
         </div>
 
         <div className="login__hero">
-          <span className="login__eyebrow" lang="en">
-            STUDIO PANEL — PRIVATE ACCESS
-          </span>
-          <h1>
-            Kontrol <em>sende.</em>
-          </h1>
-          <p>
-            Logo, başlıklar, projeler, videolar, referanslar ve tüm site metinleri tek bir
-            panelden. Değiştir, önizle, yayınla.
-          </p>
-        </div>
-
-        <div className="login__foot">
-          <span className="status-dot" aria-hidden="true" />
-          <span>Yalnızca yetkili stüdyo erişimi</span>
-          <span className="login__foot-sep" aria-hidden="true" />
-          <span>İstanbul</span>
+          <p className="login__title">{brand.name}</p>
+          <p>Site içeriğini, projeleri ve gelen briefleri buradan yönetebilirsin.</p>
         </div>
 
         <div className="login__glow" aria-hidden="true" />
@@ -91,7 +76,7 @@ export function AdminLogin({ brand }: { brand: SiteContent['brand'] }) {
             <Icon name="lock" size={22} />
           </span>
           <span className="login__kicker">Güvenli giriş</span>
-          <h2>Stüdyo paneline giriş</h2>
+          <h1>Stüdyo paneline giriş</h1>
           <p className="login__lead">Devam etmek için panel şifreni gir.</p>
 
           <label className="login__field">

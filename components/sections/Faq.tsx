@@ -34,6 +34,7 @@ export function Faq({ faq }: { faq: SiteContent['faq'] }) {
                   type="button"
                   className="faq-item__trigger"
                   aria-expanded={isOpen}
+                  aria-controls={`faq-answer-${index}`}
                   onClick={() => setOpenIndex(isOpen ? null : index)}
                 >
                   <span className="faq-item__num">
@@ -45,7 +46,7 @@ export function Faq({ faq }: { faq: SiteContent['faq'] }) {
                     <span />
                   </span>
                 </button>
-                <div className="faq-item__panel" hidden={!isOpen}>
+                <div className="faq-item__panel" id={`faq-answer-${index}`} hidden={!isOpen}>
                   <p className="faq-item__answer">{item.answer}</p>
                 </div>
               </div>

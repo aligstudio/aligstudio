@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState, type ChangeEvent } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react';
 import defaultSiteJson from '@/content/site.json';
 import { Icon } from '@/components/icons';
 import { ADMIN_TABS, THEME_PRESETS, type ThemePreset } from '@/lib/admin-schema';
@@ -9,6 +9,7 @@ import { contrastInk, deepMerge, isPlainObject } from '@/lib/utils';
 import { FieldRenderer } from './fields';
 import { ConsentView } from './ConsentView';
 import { InboxView } from './InboxView';
+import { EditorSearch, type EditorDestination } from './EditorSearch';
 
 type Toast = { type: 'success' | 'error'; text: string };
 
@@ -45,11 +46,16 @@ const INBOX_META = {
   description: 'Brief formundan gelen mesajları oku, cevapla ve yönet.'
 };
 
-const STORAGE_LABELS: Record<StorageMode, { label: string; tone: string }> = {
-  blob: { label: 'Vercel Blob bağlı', tone: 'ok' },
-  github: { label: 'GitHub deposu bağlı', tone: 'ok' },
-  local: { label: 'Yerel geliştirme', tone: 'warn' },
-  locked: { label: 'Depolama bağlı değil', tone: 'error' }
+const STORAGE_LABELS: Record<StorageMode, {
+  label: string;
+  destination: string;
+  tone: string;
+  success: string;
+}> = {
+  blob: { label: 'Vercel Blob bağlı', destination: 'Vercel Blob', tone: 'ok', success: 'İçerik Vercel Blob’a kaydedildi.' },
+  github: { label: 'GitHub deposu bağlı', destination: 'GitHub deposu', tone: 'ok', success: 'İçerik GitHub deposuna kaydedildi.' },
+  local: { label: 'Yerel geliştirme', destination: 'Bu geliştirme ortamı', tone: 'warn', success: 'Değişiklikler yerel ortamda kaydedildi.' },
+  locked: { label: 'Depolama bağlı değil', destination: 'Depolama bağlı değil', tone: 'error', success: '' }
 };
 
 export function AdminApp({
@@ -63,6 +69,15 @@ export function AdminApp({
   const [savedContent, setSavedContent] = useState<SiteContent>(initialContent);
   const [tabId, setTabId] = useState(ADMIN_TABS[0].id);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [groupIndex, setGroupIndex] = useState(0);
+  const [destination, setDestination] = useState<EditorDestination | null>(null);
+  const confirmDialog = useRef<HTMLDialogElement>(null);
+  const cancelPublish = useRef<HTMLButtonElement>(null);
+  const saveInFlight = useRef(false);
+  const menuToggle = useRef<HTMLButtonElement>(null);
+  const pageTitle = useRef<HTMLHeadingElement>(null);
+  const menuClose = useRef<HTMLButtonElement>(null);
+  const leaving = useRef(false);
   const [saving, setSaving] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
   const [toast, setToast] = useState<Toast | null>(null);
@@ -92,9 +107,60 @@ export function AdminApp({
   const tab = ADMIN_TABS.find((item) => item.id === tabId) ?? ADMIN_TABS[0];
   const isInbox = tabId === INBOX_TAB_ID;
   const isConsent = tabId === CONSENT_TAB_ID;
+  const isEditor = !isInbox && !isConsent;
+  const group = tab.groups[groupIndex] ?? tab.groups[0];
+  const storage = STORAGE_LABELS[storageMode];
+  const isLocal = storageMode === 'local';
+  const canSave = dirty && !saving && storageMode !== 'locked';
+  const saveLabel = saving ? 'Kaydediliyor…' : isLocal ? 'Yerelde kaydet' : 'Yayınla';
+
+  function selectTab(nextTab: string) {
+    setDestination(null);
+    setGroupIndex(0);
+    setTabId(nextTab);
+    setMenuOpen(false);
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    if (menuOpen) requestAnimationFrame(() => pageTitle.current?.focus({ preventScroll: true }));
+  }
+
+  function goToField(result: EditorDestination) {
+    setTabId(result.tabId);
+    setGroupIndex(result.groupIndex);
+    setDestination(result);
+  }
 
   useEffect(() => {
-    const stored = window.localStorage.getItem('alig-admin-tab');
+    if (!destination) return;
+    const field = document.getElementById('editor-field-' + destination.fieldKey);
+    field?.focus({ preventScroll: true });
+    field?.scrollIntoView({ block: 'center', behavior: 'instant' });
+    setDestination(null);
+  }, [destination]);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    menuClose.current?.focus();
+    const desktop = window.matchMedia('(min-width: 901px)');
+    const onResize = (event: MediaQueryListEvent) => {
+      if (event.matches) setMenuOpen(false);
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setMenuOpen(false);
+        requestAnimationFrame(() => menuToggle.current?.focus());
+      }
+    };
+    desktop.addEventListener('change', onResize);
+    window.addEventListener('keydown', onKey);
+    return () => {
+      desktop.removeEventListener('change', onResize);
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [menuOpen]);
+
+  useEffect(() => {
+    let stored: string | null = null;
+    try { stored = window.localStorage.getItem('alig-admin-tab'); } catch { return; }
     if (
       stored &&
       (stored === INBOX_TAB_ID ||
@@ -106,7 +172,7 @@ export function AdminApp({
   }, []);
 
   useEffect(() => {
-    window.localStorage.setItem('alig-admin-tab', tabId);
+    try { window.localStorage.setItem('alig-admin-tab', tabId); } catch { /* Panel çalışmaya devam eder. */ }
   }, [tabId]);
 
   // Unread brief badge (best-effort, refreshed on load and inbox actions).
@@ -137,6 +203,7 @@ export function AdminApp({
   useEffect(() => {
     if (!dirty) return;
     const handler = (event: BeforeUnloadEvent) => {
+      if (leaving.current) return;
       event.preventDefault();
       event.returnValue = '';
     };
@@ -145,13 +212,15 @@ export function AdminApp({
   }, [dirty]);
 
   const save = useCallback(async () => {
-    if (saving || !dirty || storageMode === 'locked') return;
+    if (saveInFlight.current || !dirty || storageMode === 'locked') return;
+    saveInFlight.current = true;
+    const snapshot = content;
     setSaving(true);
     try {
       const response = await fetch('/api/admin/content', {
         method: 'PUT',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ content }),
+        body: JSON.stringify({ content: snapshot }),
         signal: AbortSignal.timeout(20000)
       });
       const result = (await response.json().catch(() => ({}))) as {
@@ -172,38 +241,58 @@ export function AdminApp({
         throw new Error(result.message || 'İçerik kaydedilemedi.');
       }
 
-      const nextContent = result.content ?? content;
-      setContent(nextContent);
+      const nextContent = result.content ?? snapshot;
+      setContent((current) => current === snapshot ? nextContent : current);
       setSavedContent(nextContent);
       setLastSaved(new Date());
-      setToast({ type: 'success', text: 'Değişiklikler yayınlandı.' });
+      setToast({ type: 'success', text: STORAGE_LABELS[storageMode].success });
     } catch (error) {
       setToast({
         type: 'error',
         text: error instanceof Error ? error.message : 'İçerik kaydedilemedi.'
       });
     } finally {
+      saveInFlight.current = false;
       setSaving(false);
     }
-  }, [content, dirty, saving, storageMode]);
+  }, [content, dirty, storageMode]);
+
+  const requestSave = useCallback(() => {
+    if (!canSave || saveInFlight.current) return;
+    if (isLocal) {
+      void save();
+    } else if (confirmDialog.current && !confirmDialog.current.open) {
+      confirmDialog.current.showModal();
+      cancelPublish.current?.focus();
+    }
+  }, [canSave, isLocal, save]);
+
+  function discardChanges() {
+    if (window.confirm('Kaydedilmemiş değişiklikler geri alınsın mı?')) setContent(savedContent);
+  }
 
   useEffect(() => {
     const handler = (event: KeyboardEvent) => {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 's') {
         event.preventDefault();
-        void save();
+        if (!document.querySelector('dialog[open]')) requestSave();
       }
     };
     window.addEventListener('keydown', handler);
     return () => window.removeEventListener('keydown', handler);
-  }, [save]);
+  }, [requestSave]);
 
   async function logout() {
+    if (saveInFlight.current || (dirty && !window.confirm('Kaydetmeden çıkış yapılsın mı?'))) return;
     setLoggingOut(true);
     try {
-      await fetch('/api/admin/logout', { method: 'POST' });
-    } finally {
+      const response = await fetch('/api/admin/logout', { method: 'POST' });
+      if (!response.ok) throw new Error();
+      leaving.current = true;
       window.location.reload();
+    } catch {
+      setLoggingOut(false);
+      setToast({ type: 'error', text: 'Çıkış yapılamadı. Tekrar dene.' });
     }
   }
 
@@ -217,14 +306,14 @@ export function AdminApp({
     }));
     setToast({
       type: 'success',
-      text: `"${preset.name}" tema paleti uygulandı. Kaydetmek için Yayınla düğmesine bas.`
+      text: `"${preset.name}" tema paleti uygulandı. Değişiklikleri kaydettiğinde palet uygulanır.`
     });
   }
 
   function resetToFactoryDefaults() {
     if (
       !window.confirm(
-        'Tüm site renkleri ve metinleri fabrika varsayılanlarına döndürülsün mü? (Yayınla düğmesine basana kadar kalıcı olmaz.)'
+        'Tüm site renkleri ve metinleri fabrika varsayılanlarına döndürülsün mü? Değişiklikler kaydedilene kadar taslakta kalacak.'
       )
     ) {
       return;
@@ -232,7 +321,7 @@ export function AdminApp({
     setContent(structuredClone(factoryDefaults));
     setToast({
       type: 'success',
-      text: 'Varsayılan içerik yüklendi. Kalıcı olması için Yayınla düğmesine bas.'
+      text: 'Varsayılan içerik düzenleyiciye yüklendi.'
     });
   }
 
@@ -263,7 +352,7 @@ export function AdminApp({
       setContent(merged);
       setToast({
         type: 'success',
-        text: 'Yedek yüklendi. Sitede görünmesi için Yayınla düğmesine bas.'
+        text: 'Yedek düzenleyiciye yüklendi.'
       });
     } catch {
       setToast({
@@ -273,7 +362,6 @@ export function AdminApp({
     }
   }
 
-  const storage = STORAGE_LABELS[storageMode];
   const isPresetActive = (preset: ThemePreset) =>
     content.brand.bg?.toUpperCase() === preset.colors.bg.toUpperCase() &&
     content.brand.accent?.toUpperCase() === preset.colors.accent.toUpperCase() &&
@@ -281,7 +369,7 @@ export function AdminApp({
 
   return (
     <div className="admin-shell">
-      <aside className={`admin-side ${menuOpen ? 'is-open' : ''}`}>
+      <aside id="admin-sections" className={`admin-side ${menuOpen ? 'is-open' : ''}`}>
         <div className="admin-side__brand">
           {content.brand.logoImage ? (
             <img className="admin-side__logo" src={content.brand.logoImage} alt={content.brand.name} />
@@ -292,8 +380,20 @@ export function AdminApp({
           )}
           <span className="admin-side__brand-text">
             <strong>{content.brand.logoText}</strong>
-            <small lang="en">STUDIO CMS</small>
+            <small>Yönetim paneli</small>
           </span>
+          <button
+            type="button"
+            ref={menuClose}
+            className="admin-side__close"
+            aria-label="Bölümleri kapat"
+            onClick={() => {
+              setMenuOpen(false);
+              requestAnimationFrame(() => menuToggle.current?.focus());
+            }}
+          >
+            <Icon name="close" size={20} />
+          </button>
         </div>
 
         <div className={`admin-storage admin-storage--${storage.tone}`}>
@@ -305,10 +405,8 @@ export function AdminApp({
           <button
             type="button"
             className={`admin-nav__item ${isInbox ? 'is-active' : ''}`}
-            onClick={() => {
-              setTabId(INBOX_TAB_ID);
-              setMenuOpen(false);
-            }}
+            aria-current={isInbox ? 'page' : undefined}
+            onClick={() => selectTab(INBOX_TAB_ID)}
           >
             <span className="admin-nav__icon">
               <Icon name="mail" size={17} />
@@ -323,10 +421,8 @@ export function AdminApp({
           <button
             type="button"
             className={`admin-nav__item ${isConsent ? 'is-active' : ''}`}
-            onClick={() => {
-              setTabId(CONSENT_TAB_ID);
-              setMenuOpen(false);
-            }}
+            aria-current={isConsent ? 'page' : undefined}
+            onClick={() => selectTab(CONSENT_TAB_ID)}
           >
             <span className="admin-nav__icon">
               <Icon name="lock" size={17} />
@@ -335,26 +431,21 @@ export function AdminApp({
             <span className="admin-nav__num">—</span>
           </button>
           <span className="admin-nav__divider">İçerik</span>
-          {ADMIN_TABS.map((item, index) => {
+          {ADMIN_TABS.map((item) => {
             const tabDirty = dirtyTabs.has(item.id);
             return (
               <button
                 key={item.id}
                 type="button"
                 className={item.id === tabId ? 'is-active' : undefined}
-                onClick={() => {
-                  setTabId(item.id);
-                  setMenuOpen(false);
-                }}
+                aria-current={item.id === tabId ? 'page' : undefined}
+                onClick={() => selectTab(item.id)}
               >
                 <span className="admin-nav__icon">
                   <Icon name={item.icon} size={17} />
                 </span>
                 <span>{item.label}</span>
-                <span className="admin-nav__num">
-                  {tabDirty ? <i className="admin-nav__dot" title="Değişiklik var" /> : null}
-                  {String(index + 1).padStart(2, '0')}
-                </span>
+                {tabDirty ? <i className="admin-nav__dot" role="img" aria-label="Kaydedilmemiş değişiklik" /> : null}
               </button>
             );
           })}
@@ -396,14 +487,19 @@ export function AdminApp({
       <div
         className={`admin-backdrop ${menuOpen ? 'is-open' : ''}`}
         aria-hidden="true"
-        onClick={() => setMenuOpen(false)}
+        onClick={() => {
+          setMenuOpen(false);
+          requestAnimationFrame(() => menuToggle.current?.focus());
+        }}
       />
 
-      <main className="admin-main">
+      <main className="admin-main" inert={menuOpen}>
         <header className="admin-top">
           <button
             type="button"
             className={`admin-menu-btn ${menuOpen ? 'is-open' : ''}`}
+            ref={menuToggle}
+            aria-controls="admin-sections"
             aria-label={menuOpen ? 'Menüyü kapat' : 'Menüyü aç'}
             aria-expanded={menuOpen}
             onClick={() => setMenuOpen((value) => !value)}
@@ -414,9 +510,11 @@ export function AdminApp({
           </button>
           <div className="admin-top__copy">
             <span className="admin-top__kicker">
-              {isInbox ? 'Brief Merkezi' : isConsent ? 'Ziyaretçi Onayları' : 'Tam CMS & Tema Motoru'}
+              {isEditor ? storage.destination : 'Yönetim paneli'}
             </span>
-            <h1>{isInbox ? INBOX_META.title : isConsent ? 'Çerez Onayları' : tab.title}</h1>
+            <h1 ref={pageTitle} tabIndex={-1}>
+              {isInbox ? INBOX_META.title : isConsent ? 'Çerez Onayları' : tab.title}
+            </h1>
             <p>
               {isInbox
                 ? INBOX_META.description
@@ -426,16 +524,15 @@ export function AdminApp({
             </p>
           </div>
           <div className="admin-top__actions">
-            {!isInbox ? (
-              <>
-                <span className={`admin-dirty ${dirty ? 'is-dirty' : ''}`}>
-                  {dirty ? 'Kaydedilmemiş değişiklik' : lastSaved ? 'Yayında' : 'Güncel'}
-                </span>
+            <EditorSearch onChoose={goToField} />
+            {isEditor || dirty ? (
+              <div className="admin-editor-actions">
+                {dirty ? <span className="admin-editor-status" role="status">Kaydedilmemiş değişiklik</span> : null}
                 {dirty ? (
                   <button
                     type="button"
                     className="admin-btn admin-btn--ghost"
-                    onClick={() => setContent(savedContent)}
+                    onClick={discardChanges}
                     disabled={saving}
                   >
                     Geri al
@@ -444,14 +541,12 @@ export function AdminApp({
                 <button
                   type="button"
                   className="admin-btn admin-btn--primary"
-                  onClick={() => void save()}
-                  disabled={!dirty || saving || storageMode === 'locked'}
-                  title={storageMode === 'locked' ? 'Önce Vercel Blob bağlanmalı' : undefined}
+                  onClick={requestSave}
+                  disabled={!canSave}
                 >
-                  {saving ? 'Kaydediliyor...' : 'Yayınla'}
-                  <Icon name="check" size={15} />
+                  {saveLabel}
                 </button>
-              </>
+              </div>
             ) : null}
           </div>
         </header>
@@ -485,21 +580,34 @@ export function AdminApp({
               <div>
                 <strong>Yerel geliştirme modu</strong>
                 <p>
-                  Kayıtlar <code>.data/content.json</code> dosyasına yazılıyor. Yayındaki
-                  değişikliklerin kalıcı olması için Vercel Blob bağla.
+                  Kayıtlar bu ortamın <code>.data/content.json</code> dosyasına yazılır.
                 </p>
               </div>
             </div>
           ) : null}
 
-          {!isInbox && tab.id === 'brand' ? (
+          {isEditor && tab.groups.length > 1 ? (
+            <nav className="admin-group-nav" aria-label="İçerik grupları">
+              {tab.groups.map((item, index) => (
+                <button
+                  type="button"
+                  key={item.title}
+                  aria-pressed={index === groupIndex}
+                  onClick={() => setGroupIndex(index)}
+                >
+                  {item.title}
+                </button>
+              ))}
+            </nav>
+          ) : null}
+
+          {isEditor && tab.id === 'brand' && group.fields.some((field) => field.key === 'brand.accent') ? (
             <section className="admin-theme-studio">
               <div className="admin-theme-studio__head">
                 <div>
-                  <h2>Tek Tıkla Hazır Tema Paletleri</h2>
+                  <h2>Tema paletleri</h2>
                   <p>
-                    Bir palete tıklayarak sitenin arka plan, yüzey, yazı ve vurgu renklerini anında
-                    değiştirebilir, ardından aşağıdaki renk seçicilerle ince ayar yapabilirsin.
+                    Bir palet seç ve aşağıdaki önizlemede renkleri kontrol et.
                   </p>
                 </div>
               </div>
@@ -512,6 +620,7 @@ export function AdminApp({
                       key={preset.id}
                       type="button"
                       className={`admin-preset ${active ? 'is-active' : ''}`}
+                      aria-pressed={active}
                       onClick={() => applyThemePreset(preset)}
                     >
                       <div className="admin-preset__swatches">
@@ -540,7 +649,7 @@ export function AdminApp({
                     className="admin-live-preview__tag"
                     style={{ color: content.brand.muted }}
                   >
-                    CANLI TEMA ÖNİZLEMESİ • {content.brand.name}
+                    Tema önizlemesi · {content.brand.name}
                   </span>
                   <strong>
                     {content.hero.title}{' '}
@@ -573,9 +682,8 @@ export function AdminApp({
           ) : isConsent ? (
             <ConsentView />
           ) : (
-          <div className="admin-groups" key={tabId}>
-            {tab.groups.map((group) => (
-              <section className="admin-group" key={group.title}>
+            <div className="admin-groups">
+              <section className="admin-group" key={tabId + groupIndex}>
                 <header className="admin-group__head">
                   <h2>{group.title}</h2>
                   {group.description ? <p>{group.description}</p> : null}
@@ -584,6 +692,7 @@ export function AdminApp({
                   {group.fields.map((field) => (
                     <FieldRenderer
                       key={field.key}
+                      anchorId={'editor-field-' + field.key}
                       field={field}
                       value={getByPath(content, field.key)}
                       onChange={(value) =>
@@ -593,18 +702,16 @@ export function AdminApp({
                   ))}
                 </div>
               </section>
-            ))}
-          </div>
+            </div>
           )}
 
           <footer className="admin-footer">
             <span>
-              {lastSaved
-                ? `Son kayıt: ${lastSaved.toLocaleTimeString('tr-TR', {
-                    hour: '2-digit',
-                    minute: '2-digit'
-                  })}`
-                : 'Değişiklikler yayınlandığında sitede anında görünür.'}
+              {dirty
+                ? 'Kaydedilmemiş değişiklikler var'
+                : lastSaved
+                  ? 'Son kayıt ' + lastSaved.toLocaleTimeString('tr-TR', {hour: '2-digit', minute: '2-digit'})
+                  : 'Kaydedilmemiş değişiklik yok'}
             </span>
             <span>
               <kbd>Ctrl</kbd> + <kbd>S</kbd> ile hızlı kaydet
@@ -614,21 +721,58 @@ export function AdminApp({
       </main>
 
       {dirty ? (
-        <div className="admin-savebar">
-          <span>Kaydedilmemiş değişiklikler var</span>
+        <div className="admin-savebar" inert={menuOpen}>
+          <span>{dirtyTabs.size ? dirtyTabs.size + ' bölümde değişiklik' : 'Kaydedilmemiş değişiklik'}</span>
+          <button
+            type="button"
+            className="admin-btn admin-btn--ghost"
+            onClick={discardChanges}
+            disabled={saving}
+          >
+            Geri al
+          </button>
           <button
             type="button"
             className="admin-btn admin-btn--primary"
-            onClick={() => void save()}
-            disabled={saving || storageMode === 'locked'}
+            onClick={requestSave}
+            disabled={!canSave}
           >
-            {saving ? 'Kaydediliyor...' : 'Yayınla'}
+            {saveLabel}
           </button>
         </div>
       ) : null}
 
+      <dialog ref={confirmDialog} className="admin-dialog" aria-labelledby="admin-publish-title">
+        <header>
+          <h2 id="admin-publish-title">Değişiklikleri yayınla</h2>
+        </header>
+        <p>
+          Kayıt hedefi <strong>{storage.destination}</strong>. Bu depoyu kullanan site sürümlerinde
+          içerik güncellenebilir.
+        </p>
+        {dirtyTabs.size ? (
+          <p>Düzenlenen bölümler: {ADMIN_TABS.filter((item) => dirtyTabs.has(item.id)).map((item) => item.label).join(', ')}</p>
+        ) : null}
+        <div className="admin-dialog__actions">
+          <button ref={cancelPublish} type="button" className="admin-btn admin-btn--ghost" onClick={() => confirmDialog.current?.close()}>
+            Vazgeç
+          </button>
+          <button
+            type="button"
+            className="admin-btn admin-btn--primary"
+            disabled={!canSave}
+            onClick={() => {
+              confirmDialog.current?.close();
+              void save();
+            }}
+          >
+            Yayınla
+          </button>
+        </div>
+      </dialog>
+
       {toast ? (
-        <div className={`admin-toast admin-toast--${toast.type}`} role="status" aria-live="polite">
+        <div className={`admin-toast admin-toast--${toast.type}`} role={toast.type === 'error' ? 'alert' : 'status'}>
           <Icon name={toast.type === 'success' ? 'check' : 'bolt'} size={16} />
           {toast.text}
           <button type="button" aria-label="Kapat" onClick={() => setToast(null)}>

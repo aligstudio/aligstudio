@@ -20,7 +20,7 @@ export function RevealObserver() {
 
   useEffect(() => {
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReduced) return;
+    if (prefersReduced || !('IntersectionObserver' in window)) return;
 
     const elements = Array.from(document.querySelectorAll<HTMLElement>('[data-reveal]'));
     document.body.classList.add('reveal-ready');
@@ -44,7 +44,11 @@ export function RevealObserver() {
       observer.observe(el);
     });
 
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      elements.forEach((element) => element.removeAttribute('data-reveal-pending'));
+      document.body.classList.remove('reveal-ready');
+    };
   }, [pathname]);
 
   return null;

@@ -1,30 +1,27 @@
-import type { CSSProperties } from 'react';
 import type { SiteContent } from '@/lib/types';
-import { SectionHead } from '../SectionHead';
 
 export function Process({ process }: { process: SiteContent['process'] }) {
-  return (
-    <section className="section process">
-      <div className="container">
-        <SectionHead
-          eyebrow={process.eyebrow}
-          title={process.title}
-          description={process.description}
-        />
+  const steps = process.items.filter((step) => step.title.trim());
+  if (steps.length === 0) return null;
+  const eyebrow = process.eyebrow.replace(/^\d{1,2}\s*[—–-]\s*/, '');
 
-        <ol className="process__grid">
-          {process.items.map((step, index) => (
-            <li
-              className="process-step"
-              key={`${step.title}-${index}`}
-              data-reveal
-              style={{ '--d': `${index * 80}ms` } as CSSProperties}
-            >
-              <span className="process-step__index">
-                {String(index + 1).padStart(2, '0')}
-              </span>
-              <h3>{step.title}</h3>
-              <p>{step.description}</p>
+  return (
+    <section className="section process" id="surec" aria-labelledby="process-title">
+      <div className="container process__layout">
+        <header>
+          {eyebrow ? <p className="eyebrow">{eyebrow}</p> : null}
+          <h2 className="process__title" id="process-title">{process.title}</h2>
+          <p className="process__desc">{process.description}</p>
+        </header>
+
+        <ol className="process__steps" role="list">
+          {steps.map((step, index) => (
+            <li className="process-step" key={index}>
+              <span className="process-step__index" aria-hidden="true">{index + 1}</span>
+              <div>
+                <h3>{step.title}</h3>
+                {step.description ? <p>{step.description}</p> : null}
+              </div>
             </li>
           ))}
         </ol>

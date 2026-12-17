@@ -39,7 +39,6 @@ export function Youtube({ youtube }: { youtube: SiteContent['youtube'] }) {
                   key={`${video.title}-${index}`}
                   href={href}
                   className="video-card"
-                  ariaLabel={video.title}
                 >
                   <span
                     className="video-card__frame"
@@ -49,7 +48,7 @@ export function Youtube({ youtube }: { youtube: SiteContent['youtube'] }) {
                     {videoId ? (
                       <img
                         src={`https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`}
-                        alt={video.title}
+                        alt=""
                         loading="lazy"
                       />
                     ) : (

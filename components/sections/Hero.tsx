@@ -1,199 +1,89 @@
-import type { CSSProperties } from 'react';
-import type { ServiceItem, SiteContent } from '@/lib/types';
-import { extractYouTubeId, slugify } from '@/lib/utils';
+import Image from 'next/image';
+import type { SiteContent } from '@/lib/types';
+import { extractYouTubeId } from '@/lib/utils';
 import { Icon } from '../icons';
 import { SmartLink } from '../SmartLink';
 
-export function Hero({
-  hero,
-  brand,
-  services = []
-}: {
-  hero: SiteContent['hero'];
-  brand: SiteContent['brand'];
-  services?: ServiceItem[];
-}) {
-  const showcase = hero.showcase || {
-    badge: 'STÜDYO VİTRİNİ • 04 DİSİPLİN',
-    title: 'Strateji, prodüksiyon ve yazılım tek çatı altında.',
-    subtitle: 'İçerik Sistemleri • Reklam Filmi • Dijital Ürün • YouTube',
-    videoUrl: '',
-    image: ''
-  };
-
-  const ytId = extractYouTubeId(showcase.videoUrl);
-  const videoHref = ytId
-    ? `https://www.youtube.com/watch?v=${ytId}`
-    : showcase.videoUrl || '';
-
-  const disciplines =
-    services.length > 0
-      ? services.slice(0, 4)
-      : [
-          {
-            icon: 'share',
-            title: 'Sosyal Medya Yönetimi',
-            description: '',
-            tags: ['Strateji', 'Reels']
-          },
-          {
-            icon: 'film',
-            title: 'Reklam & Prodüksiyon',
-            description: '',
-            tags: ['Çekim', 'Kurgu']
-          },
-          {
-            icon: 'code',
-            title: 'Yazılım & Teknoloji',
-            description: '',
-            tags: ['Web', 'AI']
-          },
-          {
-            icon: 'play',
-            title: 'YouTube İçerik Üretimi',
-            description: '',
-            tags: ['Format', 'Büyüme']
-          }
-        ];
+export function Hero({ hero }: { hero: SiteContent['hero'] }) {
+  const showcase = hero.showcase;
+  const videoId = extractYouTubeId(showcase?.videoUrl);
+  const videoHref = videoId
+    ? `https://www.youtube.com/watch?v=${videoId}`
+    : showcase?.videoUrl;
+  // The original showcase reused the header logo as its cover.
+  const customImage = showcase?.image === '/logo.png' ? '' : showcase?.image;
+  const poster = customImage || (videoId ? `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg` : '');
+  const hasCaption = Boolean(showcase?.title || showcase?.subtitle);
 
   return (
-    <section className="hero" id="hero">
-      <div className="hero__grid-bg" aria-hidden="true" />
-      <div className="hero__glow" aria-hidden="true" />
-
+    <section className="hero" id="hero" aria-labelledby="hero-title">
       <div className="container">
         <div className="hero__layout">
           <div className="hero__copy">
-            <div className="hero__top-meta" data-reveal>
-              <p className="eyebrow hero__eyebrow">
-                <i aria-hidden="true" /> {hero.eyebrow}
-              </p>
-              {hero.availability ? (
-                <span className="hero__status-pill">
-                  <span className="status-dot" aria-hidden="true" />
-                  {hero.availability}
-                </span>
-              ) : null}
-            </div>
+            {hero.eyebrow ? <p className="eyebrow hero__eyebrow">{hero.eyebrow}</p> : null}
 
-            <h1 className="hero__title">
-              <span data-reveal>{hero.title}</span>
-              <em data-reveal style={{ '--d': '80ms' } as CSSProperties}>
-                {hero.titleAccent}
-              </em>
+            <h1 className="hero__title" id="hero-title">
+              <span>{hero.title}</span>
+              {hero.titleAccent ? <em>{hero.titleAccent}</em> : null}
             </h1>
 
-            <p className="hero__desc" data-reveal style={{ '--d': '150ms' } as CSSProperties}>
-              {hero.description}
-            </p>
+            <p className="hero__desc">{hero.description}</p>
 
-            <div className="hero__actions" data-reveal style={{ '--d': '220ms' } as CSSProperties}>
+            <div className="hero__actions">
               <SmartLink href={hero.primaryCta.href} className="btn btn--accent btn--lg">
-                {hero.primaryCta.label}
-                <span className="btn__icon">
-                  <Icon name="arrowUpRight" size={17} />
-                </span>
+                {hero.primaryCta.label} <Icon name="arrowUpRight" size={18} />
               </SmartLink>
               <SmartLink href={hero.secondaryCta.href} className="btn btn--ghost btn--lg">
-                {hero.secondaryCta.label}
+                {hero.secondaryCta.label} <Icon name="arrowRight" size={17} />
               </SmartLink>
             </div>
 
-            {hero.tags.length > 0 ? (
-              <div className="hero__tags" data-reveal style={{ '--d': '290ms' } as CSSProperties}>
-                {hero.tags.map((tag, index) => (
-                  <span key={`${tag}-${index}`} className="chip">
-                    {tag}
-                  </span>
-                ))}
-              </div>
+            {hero.availability ? (
+              <p className="hero__availability">
+                <span className="status-dot" aria-hidden="true" />
+                {hero.availability}
+              </p>
             ) : null}
           </div>
 
-          <div className="hero__visual" data-reveal style={{ '--d': '200ms' } as CSSProperties}>
-            <div className="hero-showcase">
-              <div className="hero-showcase__bar">
-                <span className="hero-showcase__badge">
-                  <span className="status-dot" aria-hidden="true" />
-                  {showcase.badge}
-                </span>
-                <span className="hero-showcase__code">{brand.logoText} // SYS</span>
-              </div>
-
-              {showcase.image || ytId ? (
-                <div className="hero-showcase__media">
-                  <img
-                    src={
-                      showcase.image || `https://i.ytimg.com/vi/${ytId}/hqdefault.jpg`
-                    }
-                    alt={showcase.title}
-                  />
-                  {videoHref ? (
-                    <SmartLink
-                      href={videoHref}
-                      className="hero-showcase__play"
-                      ariaLabel="Showreel izle"
-                    >
-                      <Icon name="play" size={20} />
-                      <span>Showreel</span>
-                    </SmartLink>
-                  ) : null}
-                </div>
+          <figure className="hero-showcase">
+            <div className={`hero-showcase__media${poster ? ' hero-showcase__media--custom' : ''}`}>
+              {poster ? (
+                <img src={poster} alt="" fetchPriority="high" decoding="async" />
+              ) : (
+                <Image
+                  src="/studio-cover.webp"
+                  alt=""
+                  fill
+                  sizes="(max-width: 760px) 94vw, (max-width: 1350px) 45vw, 575px"
+                  priority
+                  fetchPriority="high"
+                />
+              )}
+              {videoHref ? (
+                <SmartLink href={videoHref} className="btn btn--accent btn--sm hero-showcase__play">
+                  <Icon name="play" size={16} /> Showreel izle
+                </SmartLink>
               ) : null}
-
-              <div className="hero-showcase__lead">
-                <div className="hero-showcase__lead-copy">
-                  <p className="hero-showcase__sub">{showcase.subtitle}</p>
-                  <h2 className="hero-showcase__title">{showcase.title}</h2>
-                </div>
-                {videoHref && !showcase.image && !ytId ? (
-                  <SmartLink href={videoHref} className="btn btn--accent btn--sm">
-                    <Icon name="play" size={14} /> Showreel
-                  </SmartLink>
-                ) : (
-                  <span className="hero-showcase__spark" aria-hidden="true">
-                    <Icon name="spark" size={22} />
-                  </span>
-                )}
-              </div>
-
-              <div className="hero-showcase__bento">
-                {disciplines.map((item, idx) => (
-                  <SmartLink
-                    key={`${item.title}-${idx}`}
-                    href={`/hizmetler#${slugify(item.title)}`}
-                    className="hero-bento-card"
-                  >
-                    <div className="hero-bento-card__top">
-                      <span className="hero-bento-card__icon">
-                        <Icon name={item.icon} size={18} />
-                      </span>
-                      <span className="hero-bento-card__num">
-                        {String(idx + 1).padStart(2, '0')}
-                      </span>
-                    </div>
-                    <strong className="hero-bento-card__title">{item.title}</strong>
-                    <div className="hero-bento-card__tags">
-                      {item.tags.slice(0, 2).map((tag, tIdx) => (
-                        <span key={`${tag}-${tIdx}`}>{tag}</span>
-                      ))}
-                    </div>
-                  </SmartLink>
-                ))}
-              </div>
             </div>
-          </div>
+            {hasCaption ? (
+              <figcaption className="hero-showcase__caption">
+                {showcase?.title ? <strong>{showcase.title}</strong> : null}
+                {showcase?.subtitle ? <span>{showcase.subtitle}</span> : null}
+              </figcaption>
+            ) : null}
+          </figure>
         </div>
 
         {hero.stats.length > 0 ? (
-          <div className="hero__stats" data-reveal style={{ '--d': '320ms' } as CSSProperties}>
+          <dl className="hero__stats">
             {hero.stats.map((stat, index) => (
               <div className="hero-stat" key={`${stat.value}-${stat.label}-${index}`}>
-                <span className="hero-stat__value">{stat.value}</span>
-                <span className="hero-stat__label">{stat.label}</span>
+                <dt className="hero-stat__label">{stat.label}</dt>
+                <dd className="hero-stat__value">{stat.value}</dd>
               </div>
             ))}
-          </div>
+          </dl>
         ) : null}
       </div>
     </section>

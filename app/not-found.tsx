@@ -7,7 +7,7 @@ export default async function NotFound() {
   const nf = content.notFound;
 
   return (
-    <main id="main" className="not-found">
+    <main id="main" tabIndex={-1} className="not-found">
       <div className="container">
         <p className="not-found__code">{nf?.code || '404 / SAYFA BULUNAMADI'}</p>
         <h1>{nf?.title || 'Burada bir şey yok. Ama iyi işler başka yerde.'}</h1>

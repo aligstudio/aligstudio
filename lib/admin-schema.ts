@@ -55,7 +55,7 @@ export const THEME_PRESETS: ThemePreset[] = [
   {
     id: 'obsidian-acid',
     name: 'Obsidian Acid',
-    subtitle: 'Koyu Stüdyo • Asit Yeşili (Varsayılan)',
+    subtitle: 'Koyu zemin ve camgöbeği',
     colors: {
       bg: '#08090A',
       bgElevated: '#101211',
@@ -193,9 +193,8 @@ export const ADMIN_TABS: AdminTab[] = [
         ]
       },
       {
-        title: 'Site Renk Motoru (Tam Tema Kontrolü)',
-        description:
-          'İster üstteki hazır paletlerden birini seç, ister her rengi ayrı ayrı özelleştir. Kontrast ve kenarlık tonları otomatik hesaplanır.',
+        title: 'Site renkleri',
+        description: 'Bir palet seçebilir veya renkleri tek tek düzenleyebilirsin.',
         fields: [
           {
             key: 'brand.bg',
@@ -327,7 +326,7 @@ export const ADMIN_TABS: AdminTab[] = [
         fields: [
           {
             key: 'sections.showMarquee',
-            label: 'Kayan kelime şeridini göster',
+            label: 'Hizmet şeridini göster',
             kind: 'toggle',
             width: 'half'
           },
@@ -427,7 +426,7 @@ export const ADMIN_TABS: AdminTab[] = [
             label: 'Disiplin etiketleri',
             kind: 'strings',
             addLabel: 'Etiket ekle',
-            hint: 'Hero altında ve sağ vitrinde gösterilir.'
+            hint: 'Varsayılan sosyal medya paylaşım görselinde gösterilir.'
           },
           {
             key: 'hero.stats',
@@ -441,16 +440,9 @@ export const ADMIN_TABS: AdminTab[] = [
         ]
       },
       {
-        title: 'Hero Sağ Vitrin (Showreel & Stüdyo Kartı)',
-        description: 'Sağ taraftaki interaktif stüdyo vitrininin yazıları ve opsiyonel medya bağlantısı.',
+        title: 'Ana sayfa kapak görseli',
+        description: 'Kapak görseli, açıklaması ve isteğe bağlı video bağlantısı.',
         fields: [
-          {
-            key: 'hero.showcase.badge',
-            label: 'Vitrin üst rozeti',
-            kind: 'text',
-            width: 'half',
-            placeholder: 'STÜDYO VİTRİNİ • 04 DİSİPLİN'
-          },
           {
             key: 'hero.showcase.subtitle',
             label: 'Vitrin alt satırı',
@@ -477,12 +469,12 @@ export const ADMIN_TABS: AdminTab[] = [
         ]
       },
       {
-        title: 'Kayan Şerit & Markalar',
-        description: 'Hero altında akan anahtar kelimeler ve iş birliği yapılan markalar.',
+        title: 'Hizmet Şeridi ve Markalar',
+        description: 'Hizmet şeridindeki kelimeler ve referanslar bölümünde yer alan markalar.',
         fields: [
           {
             key: 'marquee',
-            label: 'Kayan şerit kelimeleri',
+            label: 'Hizmet şeridi kelimeleri',
             kind: 'strings',
             addLabel: 'Kelime ekle'
           },
@@ -501,7 +493,12 @@ export const ADMIN_TABS: AdminTab[] = [
             fields: [
               { key: 'name', label: 'Marka adı', kind: 'text', width: 'half' },
               { key: 'category', label: 'Alan / yapılan iş', kind: 'text', width: 'half' },
-              { key: 'url', label: 'Bağlantı (opsiyonel)', kind: 'text' }
+              {
+                key: 'url',
+                label: 'Bağlantı (opsiyonel)',
+                kind: 'text',
+                hint: 'Boşsa, aynı adı taşıyan tek bir portfolyo projesi varsa ona bağlanır.'
+              }
             ]
           }
         ]
@@ -573,7 +570,14 @@ export const ADMIN_TABS: AdminTab[] = [
                 width: 'half'
               },
               { key: 'title', label: 'Başlık', kind: 'text', width: 'half' },
-              { key: 'description', label: 'Açıklama', kind: 'textarea', rows: 3 },
+              { key: 'description', label: 'Kısa açıklama', kind: 'textarea', rows: 3 },
+              {
+                key: 'details',
+                label: 'Hizmet detayı',
+                kind: 'textarea',
+                rows: 5,
+                hint: 'Yalnızca Hizmetler sayfasında görünür. Paragrafları boş satırla ayır.'
+              },
               { key: 'tags', label: 'Kapsam etiketleri', kind: 'strings', addLabel: 'Etiket ekle' }
             ]
           }
@@ -661,7 +665,12 @@ export const ADMIN_TABS: AdminTab[] = [
                 rows: 5,
                 hint: 'Proje detay sayfasında görünür. Paragrafları boş satırla ayır.'
               },
-              { key: 'image', label: 'Kapak görseli', kind: 'image' },
+              {
+                key: 'image',
+                label: 'Kapak görseli',
+                kind: 'image',
+                hint: 'Çalışmalar listesinde ve proje detayında kullanılan görsel.'
+              },
               {
                 key: 'url',
                 label: 'Dış bağlantı',
@@ -686,16 +695,9 @@ export const ADMIN_TABS: AdminTab[] = [
           { key: 'works.labels.year', label: 'Yıl etiketi', kind: 'text', width: 'half' },
           { key: 'works.labels.category', label: 'Kategori etiketi', kind: 'text', width: 'half' },
           { key: 'works.labels.scope', label: 'Kapsam etiketi', kind: 'text', width: 'half' },
-          { key: 'works.labels.liveLink', label: 'Bağlantı etiketi', kind: 'text', width: 'half' },
           {
             key: 'works.labels.visitProject',
             label: 'Projeyi gör yazısı',
-            kind: 'text',
-            width: 'half'
-          },
-          {
-            key: 'works.labels.comingSoon',
-            label: 'Detay yoksa görünen yazı',
             kind: 'text',
             width: 'half'
           },
@@ -726,7 +728,7 @@ export const ADMIN_TABS: AdminTab[] = [
     label: 'Stüdyo & Süreç',
     icon: 'user',
     title: 'Stüdyo ve Çalışma Süreci',
-    description: 'Hakkımızda alanı, görsel rozetleri, istatistikler ve 4 adımlı çalışma süreci.',
+    description: 'Stüdyo tanıtımı, görsel açıklaması, istatistikler ve çalışma adımları.',
     groups: [
       {
         title: 'Hakkımızda (Stüdyo)',
@@ -737,14 +739,14 @@ export const ADMIN_TABS: AdminTab[] = [
           { key: 'about.image', label: 'Stüdyo görseli', kind: 'image' },
           {
             key: 'about.badgeTop',
-            label: 'Görsel üst rozet yazısı',
+            label: 'Görsel açıklaması sol metin',
             kind: 'text',
             width: 'half',
-            placeholder: 'STUDIO / ISTANBUL'
+            placeholder: 'STUDIO / MUĞLA'
           },
           {
             key: 'about.badgeBottom',
-            label: 'Görsel alt rozet yazısı',
+            label: 'Görsel açıklaması sağ metin',
             kind: 'text',
             width: 'half',
             placeholder: 'İçerik • Prodüksiyon • Yazılım'

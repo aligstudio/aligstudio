@@ -1,34 +1,28 @@
-import type { CSSProperties } from 'react';
 import type { SiteContent } from '@/lib/types';
-import { initials } from '@/lib/utils';
-import { Icon } from '../icons';
 import { SectionHead } from '../SectionHead';
 
 export function Testimonials({ testimonials }: { testimonials: SiteContent['testimonials'] }) {
+  const quotes = testimonials.items.filter((item) => item.quote.trim());
+  if (quotes.length === 0) return null;
+
   return (
-    <section className="section testimonials">
+    <section className="section testimonials" id="musteri-yorumlari">
       <div className="container">
-        <SectionHead eyebrow={testimonials.eyebrow} title={testimonials.title} />
+        <SectionHead
+          eyebrow={testimonials.eyebrow.replace(/^\d{1,2}\s*[—–-]\s*/, '')}
+          title={testimonials.title}
+        />
 
         <div className="testimonials__grid">
-          {testimonials.items.map((item, index) => (
-            <figure
-              className="testimonial"
-              key={`${item.name}-${index}`}
-              data-reveal
-              style={{ '--d': `${index * 80}ms` } as CSSProperties}
-            >
-              <span className="testimonial__quote" aria-hidden="true">
-                <Icon name="quote" size={26} />
-              </span>
+          {quotes.map((item, index) => (
+            <figure className="testimonial" key={index}>
               <blockquote>{item.quote}</blockquote>
-              <figcaption>
-                <span className="testimonial__avatar">{initials(item.name)}</span>
-                <span>
-                  <strong>{item.name}</strong>
-                  <small>{item.role}</small>
-                </span>
-              </figcaption>
+              {item.name || item.role ? (
+                <figcaption>
+                  {item.name ? <strong>{item.name}</strong> : null}
+                  {item.role ? <span>{item.role}</span> : null}
+                </figcaption>
+              ) : null}
             </figure>
           ))}
         </div>

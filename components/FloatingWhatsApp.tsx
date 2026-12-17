@@ -13,15 +13,17 @@ export function FloatingWhatsApp({ href }: { href?: string }) {
   if (!safe || pathname.startsWith('/admin')) return null;
 
   return (
-    <a
-      href={safe}
-      className="wa-float"
-      target="_blank"
-      rel="noreferrer"
-      aria-label="WhatsApp ile yaz"
-      title="WhatsApp ile yaz"
-    >
-      <Icon name="whatsapp" size={26} />
-    </a>
+    <aside className="whatsapp-shortcut" aria-label="Hızlı iletişim">
+      <a
+        href={safe}
+        className="wa-float"
+        target="_blank"
+        rel="noreferrer"
+        aria-label="WhatsApp ile yaz"
+        title="WhatsApp ile yaz"
+      >
+        <Icon name="whatsapp" size={26} />
+      </a>
+    </aside>
   );
 }

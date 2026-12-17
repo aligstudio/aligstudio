@@ -5,32 +5,15 @@ import { SITE_URL, workSlug } from '@/lib/utils';
 export const dynamic = 'force-dynamic';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const content = await getContent();
-  const now = new Date();
-
-  const staticRoutes: MetadataRoute.Sitemap = [
-    { url: SITE_URL, lastModified: now, changeFrequency: 'monthly', priority: 1 },
-    {
-      url: `${SITE_URL}/calismalar`,
-      lastModified: now,
-      changeFrequency: 'monthly',
-      priority: 0.8
-    },
-    {
-      url: `${SITE_URL}/hizmetler`,
-      lastModified: now,
-      changeFrequency: 'monthly',
-      priority: 0.8
-    }
+  const { works } = await getContent();
+  const paths = [
+    '/',
+    '/hizmetler',
+    '/calismalar',
+    '/kvkk',
+    '/gizlilik',
+    ...works.items.map((item, index) => '/calismalar/' + workSlug(item, index, works.items))
   ];
 
-  const items = content.works.items;
-  const workRoutes: MetadataRoute.Sitemap = items.map((item, idx) => ({
-    url: `${SITE_URL}/calismalar/${workSlug(item, idx, items)}`,
-    lastModified: now,
-    changeFrequency: 'yearly',
-    priority: 0.6
-  }));
-
-  return [...staticRoutes, ...workRoutes];
+  return Array.from(new Set(paths), (path) => ({ url: new URL(path, SITE_URL).href }));
 }

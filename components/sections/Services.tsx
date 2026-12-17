@@ -1,16 +1,18 @@
-import type { CSSProperties } from 'react';
 import type { SiteContent } from '@/lib/types';
-import { slugify } from '@/lib/utils';
+import { serviceEntries } from '@/lib/services';
 import { Icon } from '../icons';
 import { SectionHead } from '../SectionHead';
 import { SmartLink } from '../SmartLink';
 
 export function Services({ services }: { services: SiteContent['services'] }) {
+  const items = serviceEntries(services.items);
+  if (items.length === 0) return null;
+
   return (
     <section className="section services" id="hizmetler">
       <div className="container">
         <SectionHead
-          eyebrow={services.eyebrow}
+          eyebrow={services.eyebrow.replace(/^\d{1,2}\s*[—–-]\s*/, '')}
           title={services.title}
           description={services.description}
           action={
@@ -19,41 +21,22 @@ export function Services({ services }: { services: SiteContent['services'] }) {
             </SmartLink>
           }
         />
-
         <div className="services__grid">
-          {services.items.map((service, index) => (
+          {items.map(({ service, id }) => (
             <SmartLink
-              key={`${service.title}-${index}`}
-              href={`/hizmetler#${slugify(service.title)}`}
+              key={id}
+              href={'/hizmetler#' + id}
               className="service-card"
             >
-              <span
-                className="service-card__inner"
-                data-reveal
-                style={{ '--d': `${index * 70}ms` } as CSSProperties}
-              >
-                <span className="service-card__top">
-                  <span className="service-card__icon">
-                    <Icon name={service.icon} size={22} />
-                  </span>
-                  <span className="service-card__num">
-                    {String(index + 1).padStart(2, '0')}
-                  </span>
-                </span>
-                <span className="service-card__body">
-                  <h3 className="service-card__title">{service.title}</h3>
-                  <span className="service-card__desc">{service.description}</span>
-                </span>
-                <span className="service-card__bottom">
-                  <span className="service-card__tags">
-                    {service.tags.map((tag, tagIdx) => (
-                      <span key={`${tag}-${tagIdx}`}>{tag}</span>
-                    ))}
-                  </span>
-                  <span className="service-card__arrow">
-                    <Icon name="arrowUpRight" size={18} />
-                  </span>
-                </span>
+              <span className="service-icon">
+                <Icon name={service.icon} size={23} />
+              </span>
+              <div className="service-card__copy">
+                <h3>{service.title}</h3>
+                <p>{service.description}</p>
+              </div>
+              <span className="service-card__arrow">
+                <Icon name="arrowUpRight" size={19} />
               </span>
             </SmartLink>
           ))}

@@ -1,52 +1,38 @@
 import type { Metadata } from 'next';
 import { Icon } from '@/components/icons';
-import { PageHero } from '@/components/PageHero';
 import { RevealObserver } from '@/components/RevealObserver';
 import { SiteFooter } from '@/components/SiteFooter';
 import { SiteHeader } from '@/components/SiteHeader';
 import { SmartLink } from '@/components/SmartLink';
 import { WorksExplorer } from '@/components/WorksExplorer';
 import { getContent } from '@/lib/content';
+import { pageMetadata } from '@/lib/metadata';
 
 export const dynamic = 'force-dynamic';
 
 export async function generateMetadata(): Promise<Metadata> {
   const content = await getContent();
-  return {
+  return pageMetadata(content, {
     title: content.works.allLinkLabel || 'Çalışmalar',
     description: content.works.description,
-    alternates: { canonical: '/calismalar' }
-  };
+    path: '/calismalar'
+  });
 }
 
 export default async function WorksPage() {
   const content = await getContent();
-  const count = content.works.items.length;
-  const years = content.works.items
-    .map((item) => Number(item.year))
-    .filter((year) => Number.isFinite(year));
-  const range = years.length
-    ? Math.min(...years) === Math.max(...years)
-      ? `${Math.min(...years)}`
-      : `${Math.min(...years)} — ${Math.max(...years)}`
-    : 'Seçki';
-
   return (
     <>
       <RevealObserver />
       <SiteHeader content={content} />
-      <main id="main" className="works-page">
-        <PageHero
-          eyebrow={content.works.eyebrow}
-          title={content.works.title}
-          description={content.works.description}
-          meta={
-            <>
-              <span>{count} proje</span>
-              <span>{range}</span>
-            </>
-          }
-        />
+      <main id="main" tabIndex={-1} className="works-page">
+        <header className="portfolio-intro">
+          <div className="container">
+            <p className="eyebrow">{content.works.eyebrow.replace(/^\d{1,2}\s*[—–-]\s*/, '')}</p>
+            <h1>{content.works.title}</h1>
+            <p className="portfolio-intro__desc">{content.works.description}</p>
+          </div>
+        </header>
 
         <section className="page-list">
           <div className="container">

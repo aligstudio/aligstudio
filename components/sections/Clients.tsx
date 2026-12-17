@@ -1,55 +1,55 @@
-import type { CSSProperties } from 'react';
-import type { SiteContent } from '@/lib/types';
+import type { SiteContent, WorkItem } from '@/lib/types';
+import { workSlug } from '@/lib/utils';
 import { Icon } from '../icons';
 import { SmartLink } from '../SmartLink';
 
-export function Clients({ clients }: { clients: SiteContent['clients'] }) {
-  if (!clients || !Array.isArray(clients.items) || clients.items.length === 0) {
-    return null;
-  }
+export function Clients({
+  clients,
+  works
+}: {
+  clients: SiteContent['clients'];
+  works: WorkItem[];
+}) {
+  const partners = clients.items.filter((item) => item.name.trim());
+  if (partners.length === 0) return null;
 
   return (
-    <section className="clients-section" aria-label={clients.eyebrow}>
+    <section className="section clients-section" id="referanslar" aria-labelledby="clients-title">
       <div className="container">
-        <div className="clients-bar" data-reveal>
-          <p className="eyebrow clients-bar__eyebrow">
-            <i aria-hidden="true" /> {clients.eyebrow}
-          </p>
-          <div className="clients-bar__grid">
-            {clients.items.map((item, index) => {
-              const inner = (
-                <>
-                  <span className="client-pill__index">
-                    {String(index + 1).padStart(2, '0')}
-                  </span>
-                  <span className="client-pill__body">
-                    <strong>{item.name}</strong>
-                    {item.category ? <small>{item.category}</small> : null}
-                  </span>
-                  {item.url ? <Icon name="arrowUpRight" size={14} /> : null}
-                </>
+        <h2 id="clients-title">{clients.eyebrow || 'İş birlikleri'}</h2>
+        <ul className="clients-list">
+          {partners.map((item, index) => {
+            const matches = works
+              .map((work, workIndex) => ({ work, workIndex }))
+              .filter(({ work }) =>
+                work.title.trim().toLocaleLowerCase('tr-TR') === item.name.trim().toLocaleLowerCase('tr-TR')
               );
+            const match = matches.length === 1 ? matches[0] : undefined;
+            const projectPath = match ? '/calismalar/' + workSlug(match.work, match.workIndex, works) : '';
+            const href = item.url || projectPath;
+            const details = (
+              <div className="client-card__copy">
+                <h3>{item.name}</h3>
+                {item.category ? <p>{item.category}</p> : null}
+              </div>
+            );
 
-              return item.url ? (
-                <SmartLink
-                  key={`${item.name}-${index}`}
-                  href={item.url}
-                  className="client-pill client-pill--link"
-                >
-                  {inner}
-                </SmartLink>
-              ) : (
-                <div
-                  key={`${item.name}-${index}`}
-                  className="client-pill"
-                  style={{ '--d': `${index * 45}ms` } as CSSProperties}
-                >
-                  {inner}
-                </div>
-              );
-            })}
-          </div>
-        </div>
+            return (
+              <li key={index}>
+                {href ? (
+                  <SmartLink href={href} className="client-card">
+                    {details}
+                    <span className="client-card__arrow">
+                      <Icon name="arrowUpRight" size={19} />
+                    </span>
+                  </SmartLink>
+                ) : (
+                  <div className="client-card">{details}</div>
+                )}
+              </li>
+            );
+          })}
+        </ul>
       </div>
     </section>
   );

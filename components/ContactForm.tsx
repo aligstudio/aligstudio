@@ -1,6 +1,7 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
+import Link from 'next/link';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import type { SiteContent } from '@/lib/types';
 import { Icon } from './icons';
 
@@ -10,6 +11,18 @@ export function ContactForm({ contact }: { contact: SiteContent['contact'] }) {
   const [status, setStatus] = useState<Status>('idle');
   const [error, setError] = useState('');
   const [warn, setWarn] = useState('');
+  const sending = useRef(false);
+  const successHeading = useRef<HTMLHeadingElement>(null);
+  const nameInput = useRef<HTMLInputElement>(null);
+  const startingOver = useRef(false);
+
+  useEffect(() => {
+    if (status === 'sent') successHeading.current?.focus();
+    if (status === 'idle' && startingOver.current) {
+      startingOver.current = false;
+      nameInput.current?.focus();
+    }
+  }, [status]);
 
   const topics =
     Array.isArray(contact.topics) && contact.topics.length > 0
@@ -24,6 +37,8 @@ export function ContactForm({ contact }: { contact: SiteContent['contact'] }) {
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (sending.current) return;
+    sending.current = true;
     const form = event.currentTarget;
     const data = new FormData(form);
     const payload = {
@@ -56,7 +71,7 @@ export function ContactForm({ contact }: { contact: SiteContent['contact'] }) {
         setStatus('sent');
         setWarn(
           result.stored === false
-            ? 'Mesajın e-posta ile ulaştı; panel kaydı şu an yapılamadı, kısa süre sonra tekrar dener misin?'
+            ? 'Mesajın e-posta ile ulaştı. Panel kaydı şu anda tamamlanamadı.'
             : ''
         );
         form.reset();
@@ -68,6 +83,8 @@ export function ContactForm({ contact }: { contact: SiteContent['contact'] }) {
     } catch {
       setStatus('error');
       setError(contact.errorNetwork || 'Bağlantı kurulamadı. İnternetini kontrol edip tekrar dene.');
+    } finally {
+      sending.current = false;
     }
   }
 
@@ -77,17 +94,26 @@ export function ContactForm({ contact }: { contact: SiteContent['contact'] }) {
         <span className="contact-form__state-icon">
           <Icon name="check" size={26} />
         </span>
-        <h3>{contact.successTitle || 'Mesajın bize ulaştı.'}</h3>
+        <h3 tabIndex={-1} ref={successHeading}>
+          {contact.successTitle || 'Mesajın bize ulaştı.'}
+        </h3>
         <p>
           {contact.successMessage ||
             '24 saat içinde dönüş yapacağız. Bu arada işlerimize göz atabilirsin.'}
         </p>
         {warn ? (
-          <p className="contact-form__error" role="alert">
+          <p className="contact-form__warning">
             {warn}
           </p>
         ) : null}
-        <button type="button" className="btn btn--ghost btn--sm" onClick={() => setStatus('idle')}>
+        <button
+          type="button"
+          className="btn btn--ghost btn--sm"
+          onClick={() => {
+            startingOver.current = true;
+            setStatus('idle');
+          }}
+        >
           {contact.newMessageLabel || 'Yeni mesaj yaz'}
         </button>
       </div>
@@ -95,17 +121,25 @@ export function ContactForm({ contact }: { contact: SiteContent['contact'] }) {
   }
 
   return (
-    <form className="contact-form" onSubmit={handleSubmit}>
+    <form
+      className="contact-form"
+      method="post"
+      action="/api/contact"
+      aria-labelledby="brief-title"
+      onSubmit={handleSubmit}
+    >
       <div className="contact-form__head">
-        <span className="contact-form__label">{contact.formTitle || 'Brief formu'}</span>
-        <span className="contact-form__note">{contact.formNote}</span>
+        <h3 id="brief-title">{contact.formTitle || 'Brief formu'}</h3>
+        {contact.formNote ? <p>{contact.formNote}</p> : null}
       </div>
 
       <div className="contact-form__row">
         <label className="field">
           <span>{contact.nameLabel || 'Ad Soyad'}</span>
           <input
+            ref={nameInput}
             name="name"
+            maxLength={120}
             type="text"
             required
             autoComplete="name"
@@ -116,6 +150,7 @@ export function ContactForm({ contact }: { contact: SiteContent['contact'] }) {
           <span>{contact.emailLabel || 'E-posta'}</span>
           <input
             name="email"
+            maxLength={200}
             type="email"
             required
             autoComplete="email"
@@ -126,9 +161,10 @@ export function ContactForm({ contact }: { contact: SiteContent['contact'] }) {
 
       <div className="contact-form__row">
         <label className="field">
-          <span>{contact.companyLabel || 'Marka / Şirket'}</span>
+          <span>{contact.companyLabel || 'Marka / Şirket'} <small>(isteğe bağlı)</small></span>
           <input
             name="company"
+            maxLength={140}
             type="text"
             autoComplete="organization"
             placeholder={contact.companyPlaceholder || 'Marka adı (opsiyonel)'}
@@ -136,7 +172,8 @@ export function ContactForm({ contact }: { contact: SiteContent['contact'] }) {
         </label>
         <label className="field">
           <span>{contact.topicLabel || 'Konu'}</span>
-          <select name="topic" defaultValue={topics[0]}>
+          <select name="topic" defaultValue="">
+            <option value="">Konu seç (isteğe bağlı)</option>
             {topics.map((topic, index) => (
               <option key={`${topic}-${index}`} value={topic}>
                 {topic}
@@ -153,6 +190,7 @@ export function ContactForm({ contact }: { contact: SiteContent['contact'] }) {
           rows={5}
           required
           minLength={10}
+          maxLength={5000}
           placeholder={
             contact.messagePlaceholder ||
             'Hedefini, takvimini veya aklındaki fikri kısaca anlat...'
@@ -180,7 +218,8 @@ export function ContactForm({ contact }: { contact: SiteContent['contact'] }) {
         </button>
         <p>
           {contact.privacyNote ||
-            'Bilgilerin yalnızca sana dönüş yapmak için kullanılır.'}
+            'Bilgilerin yalnızca sana dönüş yapmak için kullanılır.'}{' '}
+          <Link href="/kvkk">KVKK Aydınlatma Metni</Link>
         </p>
       </div>
     </form>

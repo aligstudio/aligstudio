@@ -1,6 +1,8 @@
 import type { MetadataRoute } from 'next';
 import { getContent } from '@/lib/content';
 
+export const dynamic = 'force-dynamic';
+
 export default async function manifest(): Promise<MetadataRoute.Manifest> {
   const content = await getContent();
   return {
@@ -9,8 +11,8 @@ export default async function manifest(): Promise<MetadataRoute.Manifest> {
     description: content.seo.description,
     start_url: '/',
     display: 'standalone',
-    background_color: '#08090a',
-    theme_color: '#08090a',
+    background_color: content.brand.bg,
+    theme_color: content.brand.bg,
     icons: [{ src: '/icon', sizes: '64x64', type: 'image/png' }]
   };
 }

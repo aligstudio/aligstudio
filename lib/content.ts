@@ -133,6 +133,7 @@ function sanitizeContent(content: SiteContent): SiteContent {
     icon: typeof item?.icon === 'string' ? item.icon : 'spark',
     title: typeof item?.title === 'string' ? item.title : '',
     description: typeof item?.description === 'string' ? item.description : '',
+    details: typeof item?.details === 'string' ? item.details.trim() : '',
     tags: Array.isArray(item?.tags) ? item.tags.map((t) => String(t ?? '')) : []
   }));
 

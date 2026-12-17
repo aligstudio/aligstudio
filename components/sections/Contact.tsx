@@ -1,106 +1,58 @@
 import type { SiteContent } from '@/lib/types';
 import { safeHref } from '@/lib/utils';
 import { ContactForm } from '../ContactForm';
-import { Icon, socialIcon } from '../icons';
+import { Icon } from '../icons';
+import { SmartLink } from '../SmartLink';
 
-export function Contact({
-  contact,
-  social
-}: {
-  contact: SiteContent['contact'];
-  social: SiteContent['social'];
-}) {
+export function Contact({ contact }: { contact: SiteContent['contact'] }) {
+  const eyebrow = contact.eyebrow.replace(/^\d{1,2}\s*[—–-]\s*/, '');
+  const emailHref = contact.email && safeHref('mailto:' + contact.email, '');
+  const phoneHref = contact.phone && safeHref('tel:' + contact.phone.replace(/\s/g, ''), '');
+  const whatsappHref = safeHref(contact.whatsapp, '');
+
   return (
-    <section className="section contact" id="iletisim">
-      <div className="container">
-        <div className="contact__layout">
-          <div className="contact__copy">
-            <div className="contact__eyebrow-row" data-reveal>
-              <p className="eyebrow">
-                <i aria-hidden="true" /> {contact.eyebrow}
-              </p>
-              {contact.responseBadge ? (
-                <span className="contact__response-badge">
-                  <span className="status-dot" aria-hidden="true" />
-                  {contact.responseBadge}
-                </span>
+    <section className="section contact" id="iletisim" aria-labelledby="contact-title">
+      <div className="container contact__layout">
+        <div className="contact__copy">
+          {eyebrow ? <p className="eyebrow">{eyebrow}</p> : null}
+          <h2 className="contact__title" id="contact-title">{contact.title}</h2>
+          <p className="contact__desc">{contact.description}</p>
+
+          {emailHref || whatsappHref ? (
+            <div className="contact__channels">
+              {emailHref ? (
+                <a href={emailHref} className="contact-channel">
+                  <Icon name="mail" size={21} />
+                  <span>
+                    <strong>E-posta</strong>
+                    <span>{contact.email}</span>
+                  </span>
+                  <Icon name="arrowUpRight" size={16} />
+                </a>
+              ) : null}
+              {whatsappHref ? (
+                <SmartLink href={whatsappHref} className="contact-channel" ariaLabel="WhatsApp ile yaz">
+                  <Icon name="whatsapp" size={22} />
+                  <span><strong>WhatsApp ile yaz</strong></span>
+                  <Icon name="arrowUpRight" size={16} />
+                </SmartLink>
               ) : null}
             </div>
+          ) : null}
 
-            <h2 className="contact__title" data-reveal>
-              {contact.title}
-            </h2>
-            <p className="contact__desc" data-reveal>
-              {contact.description}
+          <div className="contact__details">
+            {contact.location ? <p><Icon name="pin" size={16} /> {contact.location}</p> : null}
+            {phoneHref ? <a href={phoneHref}><Icon name="phone" size={16} /> {contact.phone}</a> : null}
+          </div>
+
+          {contact.responseBadge ? (
+            <p className="contact__response">
+              <span className="status-dot" aria-hidden="true" /> {contact.responseBadge}
             </p>
-
-            <a
-              href={safeHref(`mailto:${contact.email}`, '#')}
-              className="contact__mail"
-              data-reveal
-            >
-              <span>{contact.email}</span>
-              <span className="contact__mail-icon">
-                <Icon name="arrowUpRight" size={22} />
-              </span>
-            </a>
-
-            <div className="contact__details" data-reveal>
-              <div>
-                <span className="contact__label">Konum</span>
-                <span className="contact__value">
-                  <Icon name="pin" size={15} /> {contact.location}
-                </span>
-              </div>
-              {contact.phone ? (
-                <div>
-                  <span className="contact__label">Telefon</span>
-                  <a
-                    className="contact__value"
-                    href={safeHref(`tel:${contact.phone.replace(/\s/g, '')}`, '#')}
-                  >
-                    <Icon name="phone" size={15} /> {contact.phone}
-                  </a>
-                </div>
-              ) : null}
-              {contact.whatsapp ? (
-                <div>
-                  <span className="contact__label">WhatsApp</span>
-                  <a
-                    className="contact__value"
-                    href={safeHref(contact.whatsapp, '#')}
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    <Icon name="whatsapp" size={15} /> WhatsApp
-                  </a>
-                </div>
-              ) : null}
-            </div>
-
-            <div className="contact__socials" data-reveal>
-              {social
-                .filter((item) => item.url)
-                .map((item) => (
-                  <a
-                    key={`${item.platform}-${item.url}`}
-                    href={safeHref(item.url, '#')}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="contact__social"
-                    aria-label={item.platform}
-                  >
-                    <Icon name={socialIcon(item.platform)} size={17} />
-                    <span>{item.platform}</span>
-                  </a>
-                ))}
-            </div>
-          </div>
-
-          <div className="contact__form-wrap" data-reveal>
-            <ContactForm contact={contact} />
-          </div>
+          ) : null}
         </div>
+
+        <ContactForm contact={contact} />
       </div>
     </section>
   );

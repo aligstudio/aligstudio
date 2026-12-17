@@ -2,16 +2,25 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { SiteContent } from '@/lib/types';
 import { safeHref } from '@/lib/utils';
 import { Icon } from './icons';
+import { SmartLink } from './SmartLink';
 
-export function SiteHeaderClient({ content }: { content: SiteContent }) {
-  const { brand, nav, contact, header } = content;
+export function SiteHeaderClient({
+  brand,
+  nav,
+  header,
+  contact
+}: Pick<SiteContent, 'brand' | 'nav' | 'header'> & {
+  contact: Pick<SiteContent['contact'], 'email' | 'whatsapp' | 'location'>;
+}) {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
+  const toggleRef = useRef<HTMLButtonElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -25,13 +34,30 @@ export function SiteHeaderClient({ content }: { content: SiteContent }) {
   }, [pathname]);
 
   useEffect(() => {
-    document.body.classList.toggle('menu-open', open);
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setOpen(false);
+    if (!open) return;
+
+    document.body.classList.add('menu-open');
+    const outside = Array.from(document.querySelectorAll<HTMLElement>(
+      'main, .site-footer, .skip-link, .cookie-bar, .whatsapp-shortcut'
+    )).filter((element) => !element.inert);
+    outside.forEach((element) => { element.inert = true; });
+    menuRef.current?.querySelector<HTMLElement>('nav a')?.focus({ preventScroll: true });
+    const desktop = window.matchMedia('(min-width: 821px)');
+    const onResize = (event: MediaQueryListEvent) => {
+      if (event.matches) setOpen(false);
     };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setOpen(false);
+        toggleRef.current?.focus();
+      }
+    };
+    desktop.addEventListener('change', onResize);
     window.addEventListener('keydown', onKey);
     return () => {
       document.body.classList.remove('menu-open');
+      outside.forEach((element) => { element.inert = false; });
+      desktop.removeEventListener('change', onResize);
       window.removeEventListener('keydown', onKey);
     };
   }, [open]);
@@ -48,9 +74,19 @@ export function SiteHeaderClient({ content }: { content: SiteContent }) {
     <>
       <header className={`site-header ${scrolled ? 'is-scrolled' : ''} ${open ? 'is-open' : ''}`}>
         <div className="container site-header__inner">
-          <Link href="/" className="brand" aria-label={`${brand.name} ana sayfa`}>
+          <Link href="/" className="brand" aria-label={`${brand.name} ana sayfa`} onClick={() => setOpen(false)}>
             {brand.logoImage ? (
-              <img src={brand.logoImage} alt={brand.name} className="brand__image" />
+              <>
+                <img
+                  src={brand.logoImage === '/logo.png' ? '/logo-small.webp' : brand.logoImage}
+                  alt=""
+                  className="brand__image"
+                  {...(brand.logoImage === '/logo.png' ? { width: 38, height: 38 } : {})}
+                />
+                {brand.logoImage === '/logo.png' ? (
+                  <span className="brand__name">{brand.name}</span>
+                ) : null}
+              </>
             ) : (
               <>
                 <span className="brand__mark" aria-hidden="true">
@@ -72,6 +108,7 @@ export function SiteHeaderClient({ content }: { content: SiteContent }) {
                   key={`${item.label}-${href}-${index}`}
                   href={href}
                   className={isActive(href) ? 'is-active' : undefined}
+                  aria-current={isActive(href) ? 'page' : undefined}
                 >
                   {item.label}
                 </Link>
@@ -80,12 +117,14 @@ export function SiteHeaderClient({ content }: { content: SiteContent }) {
           </nav>
 
           <div className="site-header__actions">
-            <Link href={ctaHref} className="btn btn--accent btn--sm header-cta">
+            <Link href={ctaHref} className="btn btn--accent btn--sm header-cta" onClick={() => setOpen(false)}>
               {header?.ctaLabel || 'Başlayalım'} <Icon name="arrowUpRight" size={15} />
             </Link>
             <button
               type="button"
+              ref={toggleRef}
               className="menu-toggle"
+              aria-controls="mobile-navigation"
               aria-label={open ? 'Menüyü kapat' : 'Menüyü aç'}
               aria-expanded={open}
               onClick={() => setOpen((value) => !value)}
@@ -97,7 +136,7 @@ export function SiteHeaderClient({ content }: { content: SiteContent }) {
         </div>
       </header>
 
-      <div className={`mobile-menu ${open ? 'is-open' : ''}`} aria-hidden={!open}>
+      <div id="mobile-navigation" ref={menuRef} className={`mobile-menu ${open ? 'is-open' : ''}`} inert={!open}>
         <div className="mobile-menu__inner">
           <p className="eyebrow">
             <i aria-hidden="true" /> {header?.mobileTitle || 'Menü'}
@@ -111,9 +150,6 @@ export function SiteHeaderClient({ content }: { content: SiteContent }) {
                   href={href}
                   onClick={() => setOpen(false)}
                 >
-                  <span className="mobile-menu__index">
-                    {String(index + 1).padStart(2, '0')}
-                  </span>
                   {item.label}
                   <Icon name="arrowUpRight" size={20} />
                 </Link>
@@ -131,7 +167,16 @@ export function SiteHeaderClient({ content }: { content: SiteContent }) {
             <a href={safeHref(`mailto:${contact.email}`, '#')} className="mobile-menu__mail">
               {contact.email}
             </a>
-            <p>{contact.location}</p>
+            {contact.whatsapp ? (
+              <SmartLink
+                href={contact.whatsapp}
+                className="mobile-menu__whatsapp"
+                onClick={() => setOpen(false)}
+              >
+                <Icon name="whatsapp" size={18} /> WhatsApp ile yaz
+              </SmartLink>
+            ) : null}
+            {contact.location ? <p>{contact.location}</p> : null}
           </div>
         </div>
       </div>

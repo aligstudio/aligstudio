@@ -1,45 +1,20 @@
 import type { Metadata, Viewport } from 'next';
-import {
-  JetBrains_Mono,
-  Playfair_Display,
-  Source_Sans_3
-} from 'next/font/google';
 import type { CSSProperties } from 'react';
 import { CookieConsent } from '@/components/CookieConsent';
 import { Effects } from '@/components/Effects';
 import { FloatingWhatsApp } from '@/components/FloatingWhatsApp';
-import { Preloader } from '@/components/Preloader';
 import { getContent } from '@/lib/content';
 import { contrastInk, hexToRgb, serializeJsonLd, SITE_URL } from '@/lib/utils';
+import { shareImage } from '@/lib/metadata';
+import './fonts.css';
 import './globals.css';
-
-const fontDisplay = Playfair_Display({
-  subsets: ['latin', 'latin-ext'],
-  weight: ['400', '500', '600', '700', '800', '900'],
-  style: ['normal', 'italic'],
-  variable: '--font-display',
-  display: 'swap'
-});
-
-const fontBody = Source_Sans_3({
-  subsets: ['latin', 'latin-ext'],
-  weight: ['400', '500', '600', '700'],
-  variable: '--font-body',
-  display: 'swap'
-});
-
-const fontMono = JetBrains_Mono({
-  subsets: ['latin', 'latin-ext'],
-  weight: ['400', '500'],
-  variable: '--font-mono',
-  display: 'swap'
-});
 
 export async function generateMetadata(): Promise<Metadata> {
   const content = await getContent();
   const { seo, brand } = content;
   const title = seo.title || `${brand.name} — Yaratıcı Teknoloji Stüdyosu`;
   const description = seo.description || '';
+  const customShareImage = shareImage(seo.ogImage);
   const keywords = seo.keywords
     .split(',')
     .map((word) => word.trim())
@@ -65,15 +40,15 @@ export async function generateMetadata(): Promise<Metadata> {
       siteName: brand.name,
       title,
       description,
-      images: seo.ogImage
-        ? [{ url: seo.ogImage }]
+      images: customShareImage
+        ? [{ url: customShareImage }]
         : [{ url: '/opengraph-image', width: 1200, height: 630, alt: brand.name }]
     },
     twitter: {
       card: 'summary_large_image',
       title,
       description,
-      images: seo.ogImage ? [seo.ogImage] : ['/opengraph-image']
+      images: [customShareImage || '/opengraph-image']
     },
     icons: {
       icon: [
@@ -164,30 +139,13 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     }
   ];
 
-  if (content.sections.showFaq && content.faq.items.length > 0) {
-    graph.push({
-      '@type': 'FAQPage',
-      '@id': `${SITE_URL}/#faq`,
-      mainEntity: content.faq.items.map((item) => ({
-        '@type': 'Question',
-        name: item.question,
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: item.answer
-        }
-      }))
-    });
-  }
-
   const jsonLd = {
     '@context': 'https://schema.org',
     '@graph': graph
   };
 
-  const fontClasses = [fontDisplay.variable, fontBody.variable, fontMono.variable].join(' ');
-
   return (
-    <html lang="tr" className={fontClasses} suppressHydrationWarning>
+    <html lang="tr" suppressHydrationWarning>
       <head>
         <script
           type="application/ld+json"
@@ -195,7 +153,6 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         />
       </head>
       <body style={style} data-theme={isLight ? 'light' : 'dark'}>
-        <Preloader />
         <a href="#main" className="skip-link">
           İçeriğe geç
         </a>
