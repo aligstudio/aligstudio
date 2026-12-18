@@ -188,18 +188,26 @@ function sanitizeContent(content: SiteContent): SiteContent {
   return content;
 }
 
-/** Loads the published content, always merged onto the built-in defaults and deduplicated per request. */
-export const getContent = cache(async (): Promise<SiteContent> => {
-  let stored: unknown = null;
-  try {
-    stored = await readStoredContent();
-  } catch (error) {
-    console.error('[content] Uzak içerik okunamadı, varsayılanlar kullanılıyor.', error);
-  }
+const CONTENT_READ_TIMEOUT_MS = 3500;
 
-  const content = deepMerge(defaultContent, stored ?? {});
-  return sanitizeContent(content);
+/** Shares one read across a render and distinguishes fallback content from an editable snapshot. */
+export const getContentSnapshot = cache(async () => {
+  try {
+    const stored = await readStoredContent(AbortSignal.timeout(CONTENT_READ_TIMEOUT_MS));
+    if (stored !== null && !isPlainObject(stored)) {
+      throw new Error('İçerik deposundan geçersiz veri geldi.');
+    }
+    const content = sanitizeContent(structuredClone(deepMerge(defaultContent, stored ?? {})));
+    return { content, storageReadFailed: false };
+  } catch (error) {
+    console.error('[content] İçerik okunamadı, varsayılanlar kullanılıyor.', error);
+    return { content: sanitizeContent(structuredClone(defaultContent)), storageReadFailed: true };
+  }
 });
+
+export async function getContent(): Promise<SiteContent> {
+  return (await getContentSnapshot()).content;
+}
 
 export class ContentValidationError extends Error {}
 
@@ -215,7 +223,7 @@ export async function saveContent(input: unknown): Promise<SiteContent> {
     throw new ContentValidationError('Geçersiz içerik verisi.');
   }
 
-  const content = deepMerge(defaultContent, input);
+  const content = structuredClone(deepMerge(defaultContent, input));
   content.brand.name = assertText(content.brand.name, 'Marka adı', 80);
   content.brand.logoText = assertText(content.brand.logoText, 'Logo yazısı', 24);
   content.brand.tagline =

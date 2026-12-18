@@ -56,9 +56,9 @@ function ghRawUrl(path: string): string {
   return `https://raw.githubusercontent.com/${repo.owner}/${repo.repo}/main/${path}`;
 }
 
-async function ghReadJson(path: string): Promise<unknown | null> {
+async function ghReadJson(path: string, signal?: AbortSignal): Promise<unknown | null> {
   // raw.githubusercontent CDN ~5dk cache'li; query param ile her okuma guncel origin'den gelir
-  const response = await fetch(`${ghRawUrl(path)}?t=${Date.now()}`, { cache: 'no-store' });
+  const response = await fetch(`${ghRawUrl(path)}?t=${Date.now()}`, { cache: 'no-store', signal });
   if (response.status === 404) return null;
   if (!response.ok) throw new Error(`GitHub okuma hatası (${response.status})`);
   return (await response.json()) as unknown;
@@ -113,22 +113,23 @@ function newestFirst<T extends { uploadedAt: Date | string }>(blobs: T[]): T[] {
   );
 }
 
-export async function readStoredContent(): Promise<unknown | null> {
-  if (getStorageMode() === 'github') return ghReadJson(GH_CONTENT_PATH);
-  if (getStorageMode() === 'blob') {
+export async function readStoredContent(signal: AbortSignal): Promise<unknown | null> {
+  const mode = getStorageMode();
+  if (mode === 'github') return ghReadJson(GH_CONTENT_PATH, signal);
+  if (mode === 'blob') {
     const token = getBlobToken();
     const { list } = await blobSdk();
-    const { blobs } = await list({ prefix: CONTENT_PREFIX, limit: 100, token });
+    const { blobs } = await list({ prefix: CONTENT_PREFIX, limit: 100, token, abortSignal: signal });
     if (!blobs.length) return null;
     const latest = newestFirst(blobs)[0];
-    const response = await fetch(latest.url, { cache: 'no-store' });
+    const response = await fetch(latest.url, { cache: 'no-store', signal });
     if (!response.ok) throw new Error(`Blob okunamadı (${response.status})`);
     return (await response.json()) as unknown;
   }
 
-  if (getStorageMode() === 'local') {
+  if (mode === 'local') {
     try {
-      const raw = await fs.readFile(LOCAL_CONTENT_FILE, 'utf8');
+      const raw = await fs.readFile(LOCAL_CONTENT_FILE, { encoding: 'utf8', signal });
       return JSON.parse(raw) as unknown;
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code === 'ENOENT') return null;
