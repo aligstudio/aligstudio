@@ -1,5 +1,6 @@
 import { cache } from 'react';
 import defaultContentJson from '@/content/site.json';
+import repositoryContent from '@/_data/content.json';
 import {
   deepMerge,
   extractYouTubeId,
@@ -190,6 +191,22 @@ function sanitizeContent(content: SiteContent): SiteContent {
 
 const CONTENT_READ_TIMEOUT_MS = 3500;
 
+function prepareContent(stored: unknown): SiteContent {
+  return sanitizeContent(structuredClone(deepMerge(defaultContent, stored ?? {})));
+}
+
+function readFallbackContent(): SiteContent {
+  const mode = getStorageMode();
+  if (mode === 'github' || mode === 'locked') {
+    try {
+      return prepareContent(repositoryContent);
+    } catch (error) {
+      console.error('[content] Depodaki yedek içerik geçersiz.', error);
+    }
+  }
+  return prepareContent(null);
+}
+
 /** Shares one read across a render and distinguishes fallback content from an editable snapshot. */
 export const getContentSnapshot = cache(async () => {
   try {
@@ -197,11 +214,11 @@ export const getContentSnapshot = cache(async () => {
     if (stored !== null && !isPlainObject(stored)) {
       throw new Error('İçerik deposundan geçersiz veri geldi.');
     }
-    const content = sanitizeContent(structuredClone(deepMerge(defaultContent, stored ?? {})));
+    const content = stored === null ? readFallbackContent() : prepareContent(stored);
     return { content, storageReadFailed: false };
   } catch (error) {
-    console.error('[content] İçerik okunamadı, varsayılanlar kullanılıyor.', error);
-    return { content: sanitizeContent(structuredClone(defaultContent)), storageReadFailed: true };
+    console.error('[content] İçerik okunamadı, yedek içerik kullanılıyor.', error);
+    return { content: readFallbackContent(), storageReadFailed: true };
   }
 });
 

@@ -8,7 +8,8 @@ import { WorksExplorer } from '@/components/WorksExplorer';
 import { getContent } from '@/lib/content';
 import { pageMetadata } from '@/lib/metadata';
 
-export const dynamic = 'force-dynamic';
+export const dynamic = 'force-static';
+export const revalidate = 60;
 
 export async function generateMetadata(): Promise<Metadata> {
   const content = await getContent();

@@ -11,7 +11,13 @@ import { getContent } from '@/lib/content';
 import { pageMetadata } from '@/lib/metadata';
 import { workSlug } from '@/lib/utils';
 
-export const dynamic = 'force-dynamic';
+export const dynamic = 'force-static';
+export const revalidate = 60;
+
+export async function generateStaticParams() {
+  const { works } = await getContent();
+  return works.items.map((item, index) => ({ slug: workSlug(item, index, works.items) }));
+}
 
 type Props = {
   params: Promise<{ slug: string }>;

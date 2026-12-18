@@ -15,7 +15,8 @@ import { SiteHeader } from '@/components/SiteHeader';
 import { getContent } from '@/lib/content';
 import { serializeJsonLd, SITE_URL } from '@/lib/utils';
 
-export const dynamic = 'force-dynamic';
+export const dynamic = 'force-static';
+export const revalidate = 60;
 
 export default async function HomePage() {
   const content = await getContent();

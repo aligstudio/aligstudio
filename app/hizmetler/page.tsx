@@ -7,7 +7,8 @@ import { getContent } from '@/lib/content';
 import { pageMetadata } from '@/lib/metadata';
 import { serviceEntries } from '@/lib/services';
 
-export const dynamic = 'force-dynamic';
+export const dynamic = 'force-static';
+export const revalidate = 60;
 
 export async function generateMetadata(): Promise<Metadata> {
   const content = await getContent();
