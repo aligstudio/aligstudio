@@ -2,6 +2,12 @@
   "version": 1,
   "events": [
     {
+      "id": "0b2d6f24-e450-4d84-ab49-48ee4ac380c0",
+      "createdAt": "2026-12-18T04:37:15.535Z",
+      "path": "/",
+      "ua": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Mobile Safari/537.36"
+    },
+    {
       "id": "a73700f1-8d72-41b7-90bb-1d4cefb79f58",
       "createdAt": "2026-12-12T23:37:35.149Z",
       "path": "/",
