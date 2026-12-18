@@ -16,7 +16,7 @@ export function Process({ process }: { process: SiteContent['process'] }) {
 
         <ol className="process__steps" role="list">
           {steps.map((step, index) => (
-            <li className="process-step" key={index}>
+            <li className="process-step" data-reveal="step" key={index}>
               <span className="process-step__index" aria-hidden="true">{index + 1}</span>
               <div>
                 <h3>{step.title}</h3>

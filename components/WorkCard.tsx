@@ -13,7 +13,7 @@ export function WorkCard({
   heading?: 'h2' | 'h3';
 }) {
   return (
-    <Link href={`/calismalar/${slug}`} className="work-card">
+    <Link href={`/calismalar/${slug}`} className="work-card" data-reveal>
       <WorkCover item={item} slug={slug} />
       <div className="work-card__body">
         <p className="work-card__meta">

@@ -3,7 +3,7 @@
    ========================================================================== */
 
 :root {
-  --font-display: 'Playfair Display Variable';
+  --font-display: 'Bricolage Grotesque Variable';
   --font-body: 'Source Sans 3 Variable';
   --font-mono: 'JetBrains Mono Variable';
   --bg: #08090a;
@@ -23,9 +23,9 @@
   --accent-soft: #e9ffb0;
   --accent-ink: #0a0b08;
   --accent-rgb: 198, 242, 78;
-  --display: var(--font-display), 'Playfair Display', Georgia, 'Times New Roman', serif;
+  --display: var(--font-display), Arial, sans-serif;
   --body: var(--font-body), 'Source Sans 3', 'Helvetica Neue', Helvetica, Arial, sans-serif;
-  --serif: var(--font-display), 'Playfair Display', Georgia, serif;
+  --serif: 'Playfair Display Variable', 'Playfair Display', Georgia, serif;
   --mono: var(--font-mono), 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
   --radius: 22px;
   --radius-lg: 32px;
@@ -135,7 +135,7 @@ h2,
 h3,
 h4 {
   font-family: var(--display);
-  font-weight: 500;
+  font-weight: 600;
   letter-spacing: -0.035em;
   line-height: 1.02;
   text-wrap: balance;
@@ -348,17 +348,21 @@ p {
 
 /* ---------- reveal ---------- */
 
-.reveal-ready [data-reveal] {
+.reveal-ready [data-reveal]:not([data-reveal='step']) {
   transition:
-    opacity 0.8s var(--ease),
-    transform 0.8s var(--ease);
-  transition-delay: var(--d, 0ms);
+    opacity 0.55s var(--ease) var(--d, 0ms),
+    transform 0.55s var(--ease) var(--d, 0ms),
+    border-color 0.2s var(--ease);
 }
 
-.reveal-ready [data-reveal][data-reveal-pending] {
-  opacity: 0;
-  transform: translateY(26px);
-  will-change: opacity, transform;
+.reveal-ready [data-reveal]:not([data-reveal='step'])[data-reveal-pending] {
+  opacity: 0.86;
+  transform: translateY(14px);
+}
+
+.reveal-ready [data-reveal]:not([data-reveal='step'])[data-reveal-pending]:focus-within {
+  opacity: 1;
+  transform: none;
 }
 
 /* ==========================================================================
@@ -637,10 +641,10 @@ p {
 
 .hero__title {
   margin: 0;
-  font-size: clamp(2.75rem, 5.35vw, 5.6rem);
-  font-weight: 500;
-  line-height: 1.04;
-  letter-spacing: -0.055em;
+  font-size: clamp(2.65rem, 5.6vw, 5.9rem);
+  font-weight: 720;
+  line-height: 1.06;
+  letter-spacing: -0.065em;
   text-wrap: balance;
   overflow-wrap: anywhere;
 }
@@ -651,9 +655,12 @@ p {
 }
 
 .hero__title em {
-  margin-top: 0.08em;
+  margin-top: 0.12em;
+  font-family: var(--serif);
+  font-size: 0.82em;
   font-weight: 400;
-  letter-spacing: -0.045em;
+  line-height: 1.13;
+  letter-spacing: -0.04em;
   color: var(--accent-soft);
 }
 
@@ -732,6 +739,7 @@ body[data-theme='light'] .hero__title em {
   position: absolute;
   bottom: 16px;
   left: 16px;
+  z-index: 1;
 }
 
 .hero-showcase__caption {
@@ -750,6 +758,56 @@ body[data-theme='light'] .hero__title em {
 .hero-showcase__caption span {
   color: var(--muted);
   font-size: 0.9rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero__title > span,
+  .hero__title > em,
+  .hero__desc,
+  .hero__actions,
+  .hero-showcase {
+    animation: hero-arrive 0.7s var(--ease) backwards;
+  }
+
+  .hero__title > em {
+    animation-delay: 75ms;
+  }
+
+  .hero__desc,
+  .hero__actions {
+    animation-delay: 130ms;
+  }
+
+  .hero-showcase__media img {
+    animation: hero-frame 1.15s var(--ease);
+  }
+
+  .hero-showcase__media::after {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 48%;
+    pointer-events: none;
+    opacity: 0;
+    background: linear-gradient(110deg, transparent 20%, rgba(var(--accent-rgb), 0.18), transparent 80%);
+    animation: hero-light 1.05s var(--ease) 0.23s backwards;
+  }
+}
+
+@keyframes hero-arrive {
+  from { transform: translateY(16px); }
+  to { transform: translateY(0); }
+}
+
+@keyframes hero-frame {
+  from { transform: scale(1.06); }
+  to { transform: scale(1); }
+}
+
+@keyframes hero-light {
+  0% { transform: translateX(-110%); opacity: 0; }
+  32% { opacity: 1; }
+  100% { transform: translateX(235%); opacity: 0; }
 }
 
 .hero__stats {
@@ -785,7 +843,7 @@ body[data-theme='light'] .hero__title em {
   display: block;
   font-family: var(--display);
   font-size: clamp(26px, 2.6vw, 38px);
-  font-weight: 500;
+  font-weight: 660;
   letter-spacing: -0.045em;
   line-height: 1;
 }
@@ -934,7 +992,7 @@ a.client-card:is(:hover, :focus-visible) .client-card__arrow {
   max-width: 16ch;
   margin-top: 20px;
   font-size: clamp(2rem, 3.6vw, 3.55rem);
-  font-weight: 500;
+  font-weight: 650;
   letter-spacing: -0.045em;
   line-height: 1.02;
 }
@@ -1115,6 +1173,8 @@ a.client-card:is(:hover, :focus-visible) .client-card__arrow {
 }
 
 .work-card {
+  --cover-scale: 1;
+  --arrow-shift: 0px;
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -1126,6 +1186,18 @@ a.client-card:is(:hover, :focus-visible) .client-card__arrow {
 
 .work-card:is(:hover, :focus-visible) {
   border-color: var(--accent);
+}
+
+.work-card:focus-visible {
+  --cover-scale: 1.055;
+  --arrow-shift: 3px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .work-card:hover {
+    --cover-scale: 1.055;
+    --arrow-shift: 3px;
+  }
 }
 
 .work-cover {
@@ -1142,17 +1214,12 @@ a.client-card:is(:hover, :focus-visible) .client-card__arrow {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 0.4s var(--ease);
 }
 
 .work-cover__initials {
   color: color-mix(in srgb, var(--work-accent), #fff 35%);
-  font: 500 clamp(3rem, 11vw, 9rem)/1 var(--display);
+  font: 650 clamp(3rem, 11vw, 9rem)/1 var(--display);
   letter-spacing: -0.08em;
-}
-
-.work-card:hover .work-cover img {
-  transform: scale(1.025);
 }
 
 .work-card__body {
@@ -1169,7 +1236,7 @@ a.client-card:is(:hover, :focus-visible) .client-card__arrow {
   grid-column: 1;
   margin: 0;
   font-size: clamp(1.45rem, 3vw, 2.45rem);
-  font-weight: 500;
+  font-weight: 650;
   letter-spacing: -0.045em;
   line-height: 1.1;
   overflow-wrap: anywhere;
@@ -1208,6 +1275,18 @@ a.client-card:is(:hover, :focus-visible) .client-card__arrow {
 .work-card:is(:hover, :focus-visible) .work-card__arrow {
   background: var(--accent);
   color: var(--accent-ink);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .work-card .work-cover :is(img, .work-cover__initials) {
+    transform: scale(var(--cover-scale));
+    transition: transform 0.65s var(--ease);
+  }
+
+  .work-card__arrow svg {
+    transform: translate(var(--arrow-shift), calc(-1 * var(--arrow-shift)));
+    transition: transform 0.35s var(--ease);
+  }
 }
 
 /* ==========================================================================
@@ -1264,7 +1343,7 @@ a.client-card:is(:hover, :focus-visible) .client-card__arrow {
 .process__title {
   margin: 0;
   font-size: clamp(2rem, 4.15vw, 4.05rem);
-  font-weight: 500;
+  font-weight: 650;
   line-height: 1.06;
   letter-spacing: -0.05em;
   text-wrap: balance;
@@ -1367,13 +1446,20 @@ a.client-card:is(:hover, :focus-visible) .client-card__arrow {
   padding-bottom: 0;
 }
 
-.process-step:not(:last-child)::before {
+.process-step:not(:last-child)::before,
+.process-step:not(:last-child)::after {
   position: absolute;
   content: '';
   top: 42px;
   bottom: 0;
   left: 20px;
-  border-left: 1px solid var(--line-strong);
+  width: 1px;
+  background: var(--line-strong);
+}
+
+.process-step:not(:last-child)::after {
+  background: linear-gradient(var(--accent), rgba(var(--accent-rgb), 0.25));
+  transform-origin: top;
 }
 
 .process-step__index {
@@ -1381,7 +1467,7 @@ a.client-card:is(:hover, :focus-visible) .client-card__arrow {
   place-items: center;
   width: 42px;
   height: 42px;
-  border: 1px solid var(--line-strong);
+  border: 1px solid rgba(var(--accent-rgb), 0.45);
   border-radius: 50%;
   background: rgba(var(--accent-rgb), 0.09);
   font: 500 0.86rem/1 var(--mono);
@@ -1391,7 +1477,7 @@ a.client-card:is(:hover, :focus-visible) .client-card__arrow {
 .process-step h3 {
   margin: 3px 0 0;
   font-size: clamp(1.25rem, 2.3vw, 1.8rem);
-  font-weight: 500;
+  font-weight: 650;
   line-height: 1.15;
   letter-spacing: -0.035em;
   overflow-wrap: anywhere;
@@ -1402,6 +1488,34 @@ a.client-card:is(:hover, :focus-visible) .client-card__arrow {
   color: var(--ink-soft);
   line-height: 1.58;
   overflow-wrap: anywhere;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .reveal-ready .process-step::after {
+    transition: transform 0.7s var(--ease) 0.12s;
+  }
+
+  .reveal-ready .process-step__index {
+    transition: transform 0.45s var(--ease), border-color 0.45s var(--ease);
+  }
+
+  .reveal-ready .process-step > div {
+    transition: transform 0.5s var(--ease), opacity 0.5s var(--ease);
+  }
+
+  .process-step[data-reveal-pending]::after {
+    transform: scaleY(0);
+  }
+
+  .process-step[data-reveal-pending] .process-step__index {
+    transform: scale(0.88);
+    border-color: var(--line-strong);
+  }
+
+  .process-step[data-reveal-pending] > div {
+    transform: translateY(10px);
+    opacity: 0.86;
+  }
 }
 
 @media (max-width: 800px) {
@@ -2321,16 +2435,20 @@ a.client-card:is(:hover, :focus-visible) .client-card__arrow {
   max-width: 15ch;
   margin-top: 26px;
   font-size: clamp(3.2rem, 7.8vw, 7.6rem);
+  font-weight: 700;
   letter-spacing: -0.06em;
   line-height: 0.94;
+  overflow-wrap: anywhere;
 }
 
 .page-hero__title em {
   display: block;
-  font-family: var(--font-display);
+  font-family: var(--serif);
+  font-size: 0.83em;
   font-style: italic;
   font-weight: 400;
   letter-spacing: -0.02em;
+  line-height: 1.12;
   color: var(--accent);
 }
 
@@ -2427,7 +2545,7 @@ a.client-card:is(:hover, :focus-visible) .client-card__arrow {
 .services-intro h1 {
   margin: 0;
   font-size: clamp(2.6rem, 5.4vw, 5.4rem);
-  font-weight: 500;
+  font-weight: 700;
   line-height: 1.04;
   letter-spacing: -0.055em;
   text-wrap: balance;
@@ -2606,7 +2724,7 @@ a.client-card:is(:hover, :focus-visible) .client-card__arrow {
 .case-hero h1 {
   margin: 0;
   font-size: clamp(2.5rem, 5.25vw, 5.2rem);
-  font-weight: 500;
+  font-weight: 700;
   line-height: 1.04;
   letter-spacing: -0.055em;
   text-wrap: balance;
@@ -2834,35 +2952,21 @@ a.client-card:is(:hover, :focus-visible) .client-card__arrow {
 
 @keyframes btn-shine {
   0% {
-    left: -40%;
+    transform: translateX(0) skewX(-18deg);
     opacity: 0;
   }
   20% {
     opacity: 1;
   }
   100% {
-    left: 135%;
+    transform: translateX(550%) skewX(-18deg);
     opacity: 0;
   }
 }
 
-/* reveal: mekanizma değişmez, sadece yumuşak blur geçişi eklenir */
-.reveal-ready [data-reveal] {
-  transition:
-    opacity 0.8s var(--ease),
-    transform 0.8s var(--ease),
-    filter 0.8s var(--ease);
-  filter: blur(0);
-}
-
-.reveal-ready [data-reveal][data-reveal-pending] {
-  filter: blur(9px);
-  will-change: opacity, transform, filter;
-}
-
-/* bölüm başlıklarında serif italik vurgu (hero em deseniyle aynı) */
 .section-head__title em {
-  font-family: var(--font-display);
+  font-family: var(--serif);
+  font-size: 0.86em;
   font-style: italic;
   font-weight: 400;
   letter-spacing: -0.02em;
@@ -3274,23 +3378,6 @@ body.menu-open .whatsapp-shortcut {
   }
 }
 
-/* ==========================================================================
-   Faz 1 — prefers-reduced-motion: yeni animasyonlar kapalı
-   ========================================================================== */
-@media (prefers-reduced-motion: reduce) {
-  .btn--accent::after {
-    animation: none;
-    opacity: 0;
-  }
-
-  .reveal-ready [data-reveal],
-  .reveal-ready [data-reveal][data-reveal-pending] {
-    filter: none;
-    transition: none;
-  }
-}
-
-
 @media (max-width: 760px) {
   .hero {
     padding-top: 106px;
@@ -3301,8 +3388,8 @@ body.menu-open .whatsapp-shortcut {
   }
 
   .hero__title {
-    font-size: clamp(2.5rem, 9vw, 4.5rem);
-    max-width: 14ch;
+    font-size: clamp(2.35rem, 10.2vw, 4.5rem);
+    max-width: 17ch;
   }
 
   .hero-showcase__media {
@@ -3314,10 +3401,4 @@ body.menu-open .whatsapp-shortcut {
   .header-cta {
     display: none;
   }
-}
-
-.reveal-ready [data-reveal][data-reveal-pending]:focus-within {
-  opacity: 1;
-  transform: none;
-  filter: none;
 }

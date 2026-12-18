@@ -3,18 +3,8 @@
 import { usePathname } from 'next/navigation';
 import { useEffect } from 'react';
 
-/**
- * A single observer for every [data-reveal] element on the page.
- * Server components can opt into the reveal animation without becoming client components.
- *
- * IMPORTANT: reveal state is tracked with a `data-reveal-pending` ATTRIBUTE (not a
- * class) because React re-renders rewrite the `className` prop of interactive
- * client components (e.g. the FAQ accordion) and would wipe observer-applied
- * classes — making the item vanish (opacity: 0) after a click. Attributes that
- * React does not manage survive re-renders. Elements added later (re-mounted
- * list items) simply have no pending attribute, so they show immediately and
- * can never get stuck invisible.
- */
+// An unmanaged attribute preserves reveal state through React className updates.
+// Elements mounted after observation begins render in their final state.
 export function RevealObserver() {
   const pathname = usePathname();
 
