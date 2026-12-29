@@ -30,8 +30,8 @@ export function WorksExplorer({
 
   return (
     <div className="works-explorer">
-      <div className="works-toolbar">
-        {categories.size > 1 ? (
+      {items.length > 4 && categories.size > 1 ? (
+        <div className="works-toolbar">
           <div className="works-filter" role="group" aria-label="Çalışma kategorileri">
             {filters.map(({ category, label, count }) => (
               <button
@@ -46,9 +46,9 @@ export function WorksExplorer({
               </button>
             ))}
           </div>
-        ) : null}
-        <p className="portfolio-count" role="status">{visibleProjects.length} proje</p>
-      </div>
+          <p className="portfolio-count" role="status">{visibleProjects.length} proje</p>
+        </div>
+      ) : null}
       {projects.length > 0 ? (
         <div className="works__grid" id="portfolio-projects">
           {visibleProjects.map(({ item, slug }) => (

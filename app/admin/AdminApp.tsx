@@ -653,7 +653,7 @@ export function AdminApp({
                   </span>
                   <strong>
                     {content.hero.title}{' '}
-                    <em style={{ color: content.brand.accent, fontFamily: 'var(--serif)' }}>
+                    <em style={{ color: content.brand.accent, fontFamily: 'inherit', fontStyle: 'normal', fontWeight: 'inherit' }}>
                       {content.hero.titleAccent}
                     </em>
                   </strong>

@@ -7,6 +7,7 @@ type SmartLinkProps = {
   children: ReactNode;
   className?: string;
   ariaLabel?: string;
+  ariaCurrent?: 'page';
   onClick?: () => void;
 };
 
@@ -15,6 +16,7 @@ export function SmartLink({
   children,
   className,
   ariaLabel,
+  ariaCurrent,
   onClick
 }: SmartLinkProps) {
   const target = safeHref(href, '#');
@@ -27,6 +29,7 @@ export function SmartLink({
         href={target}
         className={className}
         aria-label={ariaLabel}
+        aria-current={ariaCurrent}
         onClick={onClick}
         {...(external ? { target: '_blank', rel: 'noreferrer' } : {})}
       >
@@ -36,7 +39,7 @@ export function SmartLink({
   }
 
   return (
-    <Link href={target} className={className} aria-label={ariaLabel} onClick={onClick}>
+    <Link href={target} className={className} aria-label={ariaLabel} aria-current={ariaCurrent} onClick={onClick}>
       {children}
     </Link>
   );

@@ -7,7 +7,10 @@ import { Icon } from './icons';
 
 type Status = 'idle' | 'sending' | 'sent' | 'error';
 
-export function ContactForm({ contact }: { contact: SiteContent['contact'] }) {
+export function ContactForm({ contact, initialTopic = '' }: {
+  contact: SiteContent['contact'];
+  initialTopic?: string;
+}) {
   const [status, setStatus] = useState<Status>('idle');
   const [error, setError] = useState('');
   const [warn, setWarn] = useState('');
@@ -24,7 +27,7 @@ export function ContactForm({ contact }: { contact: SiteContent['contact'] }) {
     }
   }, [status]);
 
-  const topics =
+  const configuredTopics =
     Array.isArray(contact.topics) && contact.topics.length > 0
       ? contact.topics
       : [
@@ -34,6 +37,10 @@ export function ContactForm({ contact }: { contact: SiteContent['contact'] }) {
           'YouTube içerik üretimi',
           'Diğer'
         ];
+
+  const topics = initialTopic && !configuredTopics.includes(initialTopic)
+    ? [initialTopic, ...configuredTopics]
+    : configuredTopics;
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -172,7 +179,7 @@ export function ContactForm({ contact }: { contact: SiteContent['contact'] }) {
         </label>
         <label className="field">
           <span>{contact.topicLabel || 'Konu'}</span>
-          <select name="topic" defaultValue="">
+          <select name="topic" defaultValue={initialTopic}>
             <option value="">Konu seç (isteğe bağlı)</option>
             {topics.map((topic, index) => (
               <option key={`${topic}-${index}`} value={topic}>

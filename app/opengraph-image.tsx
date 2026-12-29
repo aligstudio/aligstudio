@@ -4,7 +4,7 @@ import { ImageResponse } from 'next/og';
 import { getContent } from '@/lib/content';
 import { resolveImageSrc } from '@/lib/og-assets';
 import { DEFAULT_LOGO_DATA_URI } from '@/lib/logo-data';
-import { hexToRgb, SITE_URL } from '@/lib/utils';
+import { SITE_URL } from '@/lib/utils';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -14,11 +14,7 @@ export const contentType = 'image/png';
 
 export default async function OpengraphImage() {
   const content = await getContent();
-  const accent = content.brand.accent;
-  const bg = content.brand.bg || '#08090a';
-  const textInk = content.brand.ink || '#f2f2ec';
-  const muted = content.brand.muted || '#b3b8b1';
-  const { r, g, b } = hexToRgb(accent);
+  const { accent, bg, ink: textInk, muted } = content.brand;
   const host = new URL(SITE_URL).host.replace(/^www\./, '').toUpperCase();
   const [logo, regular, semibold] = await Promise.all([
     resolveImageSrc(content.brand.logoImage),
@@ -37,8 +33,8 @@ export default async function OpengraphImage() {
           flexDirection: 'column',
           justifyContent: 'space-between',
           padding: 72,
+          borderLeft: `18px solid ${accent}`,
           backgroundColor: bg,
-          backgroundImage: `radial-gradient(900px 500px at 90% 0%, rgba(${r},${g},${b},0.16), transparent 60%)`,
           color: textInk,
           fontFamily: 'ALIG Social'
         }}

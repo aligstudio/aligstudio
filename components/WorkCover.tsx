@@ -16,7 +16,7 @@ export function WorkCover({
   item,
   slug,
   priority = false,
-  sizes = '(max-width: 760px) 94vw, (max-width: 1350px) 46vw, 640px'
+  sizes = '(max-width: 570px) 92vw, (max-width: 1440px) 44vw, 638px'
 }: {
   item: WorkItem;
   slug: string;

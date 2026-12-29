@@ -50,14 +50,13 @@ export function CookieConsent() {
     <div className="cookie-bar" role="region" aria-label="Çerez bilgilendirmesi">
       <div className="cookie-bar__inner">
         <div className="cookie-bar__text">
-          <strong>🍪 Yalnızca zorunlu çerezler</strong>
+          <strong>Yalnızca zorunlu çerezler</strong>
           <p>
-            Bu site, çalışması için gerekli olan zorunlu çerezleri kullanır; takip
-            veya reklam çerezi bulunmaz. Ayrıntılar{' '}
+            Takip ve reklam çerezi kullanılmaz. Ayrıntılar{' '}
             <Link href="/gizlilik">Gizlilik &amp; Çerez Politikası</Link>&rsquo;nda.
           </p>
         </div>
-        <button type="button" className="btn btn--accent cookie-bar__btn" onClick={accept}>
+        <button type="button" className="btn btn--ink cookie-bar__btn" onClick={accept}>
           Kabul Et
         </button>
       </div>

@@ -1,7 +1,15 @@
 import type { SiteContent } from '@/lib/types';
+import { siteHref, siteNavigation } from '@/lib/site-navigation';
 import { SiteHeaderClient } from './SiteHeaderClient';
 
 export function SiteHeader({ content }: { content: SiteContent }) {
-  const { brand, nav, header, contact: { email, whatsapp, location } } = content;
-  return <SiteHeaderClient brand={brand} nav={nav} header={header} contact={{ email, whatsapp, location }} />;
+  const { email, whatsapp } = content.contact;
+  return (
+    <SiteHeaderClient
+      brand={content.brand}
+      nav={siteNavigation(content.nav)}
+      header={{ ...content.header, ctaHref: siteHref(content.header.ctaHref) }}
+      contact={{ email, whatsapp }}
+    />
+  );
 }

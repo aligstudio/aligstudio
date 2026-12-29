@@ -4,12 +4,12 @@
     "logoText": "ALIG",
     "logoImage": "/logo.png",
     "tagline": "Yaratıcı teknoloji stüdyosu",
-    "bg": "#070910",
-    "bgElevated": "#0F1320",
-    "ink": "#F0F4FF",
-    "muted": "#8D97B5",
-    "accent": "#5482FF",
-    "accentSoft": "#A3C0FF"
+    "bg": "#F8F6EE",
+    "bgElevated": "#E9EDF8",
+    "ink": "#121821",
+    "muted": "#4A505E",
+    "accent": "#2A4FDB",
+    "accentSoft": "#DEE7FF"
   },
   "seo": {
     "title": "ALIG Studio — Sosyal Medya, Reklam, Yazılım ve YouTube Stüdyosu",
@@ -18,8 +18,8 @@
     "ogImage": ""
   },
   "header": {
-    "ctaLabel": "Başlayalım",
-    "ctaHref": "/#iletisim",
+    "ctaLabel": "Projeni anlat",
+    "ctaHref": "/iletisim",
     "mobileTitle": "Menü",
     "mobileCtaLabel": "Projeni anlat"
   },
@@ -58,17 +58,17 @@
     }
   ],
   "hero": {
-    "eyebrow": "Yaratıcı teknoloji stüdyosu — Muğla",
-    "title": "Dijitalde gürültü değil,",
-    "titleAccent": "etki yaratıyoruz.",
-    "description": "Muğla'dan yerel markalar için sosyal medya, reklam prodüksiyonu, web yazılım ve YouTube içerikleri üretiyoruz. Stratejiden yayına tek stüdyo; brief'e 24 saatte dönüş.",
+    "eyebrow": "Bağımsız yaratıcı stüdyo · Muğla",
+    "title": "Fikirden",
+    "titleAccent": "etkiye.",
+    "description": "Markalar için içerik, reklam filmi ve dijital ürünler üretiyoruz. Muğla’dan, fikrin ilk çizgisinden yayına kadar.",
     "availability": "Yeni proje kontenjanı açık",
     "primaryCta": {
       "label": "Projeni anlat",
-      "href": "#iletisim"
+      "href": "/iletisim"
     },
     "secondaryCta": {
-      "label": "Çalışmaları keşfet",
+      "label": "İşleri keşfet",
       "href": "/calismalar"
     },
     "showcase": {
@@ -129,8 +129,8 @@
   },
   "services": {
     "eyebrow": "01 — Ne yapıyoruz",
-    "title": "Fikirden yayına, tek stüdyo.",
-    "description": "Dört ana disiplin, tek bir yaratıcı dil. Stratejiyi, prodüksiyonu ve teknolojiyi aynı masada kurguluyoruz; böylece markan her kanalda aynı güçte konuşuyor.",
+    "title": "Markan için ne üretebiliriz?",
+    "description": "Sosyal medya yönetimi, reklam prodüksiyonu, yazılım ve YouTube içerikleri aynı ekibin elinden çıkıyor.",
     "allLinkLabel": "Tüm hizmetler",
     "calloutText": "Tek bir hizmete ihtiyacın olsa da, uçtan uca bir lansmana da — aynı özenle başlıyoruz.",
     "calloutCtaLabel": "Brief paylaş",
@@ -208,8 +208,8 @@
         "title": "Asosyal Geyik",
         "category": "Sosyal Medya",
         "year": "2026",
-        "description": "Sosyal medyanın kaotik dünyasına mizahla bakan, günlük hayatın absürtlüklerini caps'lerle buluşturan dijital mizah projesi.",
-        "details": "",
+        "description": "Günlük hayatın absürtlüğünü kısa video ve görsel mizahla buluşturan bir sosyal medya projesi.",
+        "details": "Asosyal Geyik, gündelik anları sosyal medyada paylaşılabilen kısa mizah formatlarına taşıyor. Projenin kapsamı içerik sistemi, Reels ve lansman çalışmalarını içeriyor.",
         "tags": [
           "İçerik sistemi",
           "Reels",
@@ -223,8 +223,8 @@
         "title": "Saraç Elektrik & Elektronik",
         "category": "Dijital Dönüşüm",
         "year": "2026",
-        "description": "Yerel işletmelerin müşterilerine anında ulaşmasını sağlayan Saraç Elektrik için Wp Business altyapısı ve Google Harita üzerinden yol tarifi/iletişim çözümleri.",
-        "details": "",
+        "description": "Yerel bir işletme için web, WhatsApp Business ve Google Haritalar üzerinden daha doğrudan iletişim.",
+        "details": "Saraç Elektrik & Elektronik için işletmeye ulaşmanın iki temel yolu öne çıkarıldı: WhatsApp Business üzerinden mesaj yazmak ve Google Haritalar üzerinden yol tarifi almak. Çalışma, web üzerinden bu temas noktalarını bir araya getiriyor.",
         "tags": [
           "Web",
           "Google Harita",
@@ -238,8 +238,8 @@
   },
   "about": {
     "eyebrow": "03 — Stüdyo",
-    "title": "Strateji, tasarım ve kod; aynı masada.",
-    "description": "ALIG Studio, sosyal medyanın hızını prodüksiyonun kalitesiyle birleştiren bağımsız bir stüdyo. Reklamcılığın hikâye anlatımını, yazılımın ölçülebilirliğiyle aynı masaya koyuyoruz. Bu yüzden işlerimiz sadece iyi görünmüyor; çalışıyor.",
+    "title": "Tek stüdyo, ortak bir masa.",
+    "description": "Muğla’da stratejiyi, prodüksiyonu ve teknolojiyi bir araya getiriyoruz. Bir markanın ilk içerik planından yayındaki dijital ürününe kadar aynı ekiple çalışıyoruz.",
     "image": "",
     "badgeTop": "STUDIO / MUĞLA",
     "badgeBottom": "İçerik • Prodüksiyon • Yazılım",
@@ -349,14 +349,14 @@
   },
   "contact": {
     "eyebrow": "08 — İletişim",
-    "title": "Bir fikrin mi var? Konuşalım.",
-    "description": "Yeni bir marka, büyümek isteyen bir kanal veya sıfırdan bir dijital ürün... Kısa bir brief yeter. 24 saat içinde dönüş yapıyoruz.",
+    "title": "Projeni anlat.",
+    "description": "Aklındaki fikri, hedefini veya takvimini kısaca paylaş. İlk adımı birlikte netleştirelim.",
     "email": "info@aligstudio.com",
     "phone": "",
     "whatsapp": "https://wa.me/905011525476",
     "location": "Muğla, Türkiye",
     "responseBadge": "Ortalama dönüş süresi: < 24 saat",
-    "formTitle": "Brief formu",
+    "formTitle": "Proje brief’i",
     "formNote": "Formu doldur; 24 saat içinde sana dönelim.",
     "nameLabel": "Ad Soyad",
     "namePlaceholder": "Adın Soyadın",

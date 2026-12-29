@@ -1,8 +1,5 @@
 import type { Metadata, Viewport } from 'next';
 import type { CSSProperties } from 'react';
-import { CookieConsent } from '@/components/CookieConsent';
-import { Effects } from '@/components/Effects';
-import { FloatingWhatsApp } from '@/components/FloatingWhatsApp';
 import { getContent } from '@/lib/content';
 import { contrastInk, hexToRgb, serializeJsonLd, SITE_URL } from '@/lib/utils';
 import { shareImage } from '@/lib/metadata';
@@ -68,14 +65,10 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export async function generateViewport(): Promise<Viewport> {
-  const content = await getContent();
-  const bg = content.brand.bg || '#08090A';
-  const bgRgb = hexToRgb(bg);
-  const isLight = (bgRgb.r * 299 + bgRgb.g * 587 + bgRgb.b * 114) / 1000 >= 140;
-
+  const { brand } = await getContent();
   return {
-    themeColor: bg,
-    colorScheme: isLight ? 'light' : 'dark',
+    themeColor: brand.bg,
+    colorScheme: contrastInk(brand.bg) === '#000000' ? 'light' : 'dark',
     width: 'device-width',
     initialScale: 1
   };
@@ -88,7 +81,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const bgRgb = hexToRgb(bg);
   const inkRgb = hexToRgb(ink);
   const accentRgb = hexToRgb(accent);
-  const isLight = (bgRgb.r * 299 + bgRgb.g * 587 + bgRgb.b * 114) / 1000 >= 140;
+  const isLight = contrastInk(bg) === '#000000';
 
   const style = {
     '--bg': bg,
@@ -157,11 +150,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           İçeriğe geç
         </a>
         <span id="top" />
-        <Effects />
         {children}
-        <FloatingWhatsApp href={content.contact.whatsapp} />
-        <CookieConsent />
-        <div className="noise" aria-hidden="true" />
       </body>
     </html>
   );
