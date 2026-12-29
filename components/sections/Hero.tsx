@@ -41,6 +41,7 @@ export function Hero({ hero }: { hero: SiteContent['hero'] }) {
               fill
               sizes="(max-width: 760px) 92vw, (max-width: 1400px) 51vw, 734px"
               priority
+              fetchPriority="high"
             />
           )}
           {videoHref ? (
