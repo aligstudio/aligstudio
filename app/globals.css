@@ -3,7 +3,8 @@
   --font-body: 'Source Sans 3 Variable';
   --font-mono: 'JetBrains Mono Variable';
   --display: var(--font-display), Arial, sans-serif;
-  --body: var(--font-body), system-ui, sans-serif;
+  --site-body: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --body: var(--font-body), var(--site-body);
   --serif: 'Playfair Display Variable', Georgia, serif;
   --mono: var(--font-mono), ui-monospace, monospace;
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
@@ -17,7 +18,7 @@ html { scroll-padding-top: calc(var(--header-height) + 12px); }
 body {
   margin: 0;
   background: #f8f6ee;
-  font-family: var(--body);
+  font-family: var(--site-body);
   color: #17202d;
   -webkit-font-smoothing: antialiased;
 }
@@ -59,7 +60,7 @@ img { display: block; max-width: 100%; }
   --line-strong: color-mix(in srgb, var(--ink) 31%, var(--paper));
   --space: clamp(56px, 7.25vw, 110px);
   --gutter: clamp(19px, 5vw, 82px);
-  --body: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --body: var(--site-body);
   min-height: 100svh;
   background: var(--paper);
   font-family: var(--body);
