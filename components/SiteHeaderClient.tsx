@@ -1,6 +1,5 @@
 'use client';
 
-import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import type { SiteContent } from '@/lib/types';
@@ -105,9 +104,9 @@ export function SiteHeaderClient({
           <div className="mobile-menu__foot">
             {contact.email ? <a href={`mailto:${contact.email}`}>{contact.email}</a> : null}
             {contact.whatsapp ? <SmartLink href={contact.whatsapp}>WhatsApp <Icon name="arrowUpRight" size={15} /></SmartLink> : null}
-            <Link href="/iletisim" className="btn btn--accent" onClick={() => setOpen(false)}>
+            <SmartLink href={header.ctaHref} className="btn btn--accent" onClick={() => setOpen(false)}>
               {header.mobileCtaLabel} <Icon name="arrowUpRight" size={16} />
-            </Link>
+            </SmartLink>
           </div>
         </nav>
       </div>

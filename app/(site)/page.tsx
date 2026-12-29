@@ -11,9 +11,11 @@ export const dynamic = 'force-static';
 export const revalidate = 60;
 
 export default async function HomePage() {
-  const { hero, works, services, about, sections, contact } = await getContent();
+  const { hero, works, services, about, sections, contact, faq } = await getContent();
   const featured = works.items.slice(0, 2);
   const offerings = serviceEntries(services.items);
+  const workHeading = works.title.trim() || 'Seçili işler.';
+  const showFaq = sections.showFaq && faq.items.some(({ question, answer }) => question.trim() && answer.trim());
 
   return (
     <main id="main" tabIndex={-1}>
@@ -22,7 +24,9 @@ export default async function HomePage() {
       {sections.showWorks && featured.length ? (
         <section className="container section section--works" id="calismalar" aria-labelledby="selected-work">
           <header className="section-heading" id="referanslar">
-            <h2 id="selected-work">Seçili işler<span className="blue">.</span></h2>
+            <h2 id="selected-work">
+              {workHeading.endsWith('.') ? <>{workHeading.slice(0, -1)}<span className="blue">.</span></> : workHeading}
+            </h2>
             <Link href="/calismalar" className="text-link">
               {works.allLinkLabel} <Icon name="arrowUpRight" size={18} />
             </Link>
@@ -43,6 +47,9 @@ export default async function HomePage() {
               <p className="eyebrow">Hizmetler</p>
               <h2 id="home-services">{services.title}</h2>
               <p>{services.description}</p>
+              <Link href="/hizmetler" className="text-link">
+                {services.allLinkLabel} <Icon name="arrowUpRight" size={18} />
+              </Link>
             </header>
             <ul className="service-links">
               {offerings.map(({ service, id }) => (
@@ -74,7 +81,7 @@ export default async function HomePage() {
         </section>
       ) : null}
 
-      {sections.showContact ? <ProjectCallout contact={contact} showFaq={sections.showFaq} /> : null}
+      {sections.showContact ? <ProjectCallout contact={contact} showFaq={showFaq} /> : null}
     </main>
   );
 }

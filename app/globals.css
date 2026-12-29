@@ -136,6 +136,7 @@ body[data-theme='dark'] .site {
 .btn--paper { background: var(--paper); color: var(--ink); }
 .btn--ghost { color: var(--ink); border-color: var(--line-strong); background: transparent; }
 .btn--accent:hover, .btn--ink:hover { background: #172454; color: #fff; }
+.btn--accent:hover { border-color: var(--accent-soft); }
 .btn--paper:hover { background: #dee7ff; }
 .btn--ghost:hover { border-color: var(--blue); color: var(--blue); }
 .btn:disabled { opacity: 0.65; cursor: wait; }
@@ -357,6 +358,8 @@ body[data-theme='dark'] .site {
   gap: clamp(24px, 6vw, 100px);
 }
 
+.service-split header > .text-link { margin-top: 12px; }
+
 .service-split .eyebrow, .studio-teaser .eyebrow, .studio-video .eyebrow { margin-bottom: 15px; }
 .service-split header > p:not(.eyebrow), .studio-teaser__body p, .studio-video p:not(.eyebrow) {
   margin-top: 17px;
@@ -492,7 +495,6 @@ body[data-theme='dark'] .site {
 }
 .service-catalog__item h2 { font-size: clamp(1.7rem, 3.15vw, 3.35rem); text-wrap: unset; }
 .service-catalog__item p { color: var(--ink-muted); max-width: 45ch; }
-.service-catalog__prompt { margin-top: 24px; }
 
 .studio-intro {
   display: grid;

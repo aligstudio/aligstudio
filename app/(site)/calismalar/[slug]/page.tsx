@@ -75,7 +75,7 @@ export default async function WorkDetailPage({ params }: Props) {
               <SmartLink href={external} className="text-link">{labels.visitProject} <Icon name="arrowUpRight" size={18} /></SmartLink>
             ) : null}
             <Link href={`/iletisim?ornek=${encodeURIComponent(slug)}`} className="btn btn--accent">
-              Benzer bir proje konuşalım <Icon name="arrowUpRight" size={18} />
+              {labels.similarCta || 'Benzer bir proje konuşalım'} <Icon name="arrowUpRight" size={18} />
             </Link>
           </div>
         </section>

@@ -1,12 +1,12 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
-import Link from 'next/link';
 import { Icon } from '@/components/icons';
 import { ProjectCallout } from '@/components/ProjectCallout';
 import { SmartLink } from '@/components/SmartLink';
 import { getContent } from '@/lib/content';
 import { pageMetadata } from '@/lib/metadata';
-import { extractYouTubeId } from '@/lib/utils';
+import { extractYouTubeId, slugify, workSlug } from '@/lib/utils';
+import { siteHref } from '@/lib/site-navigation';
 
 export const dynamic = 'force-static';
 export const revalidate = 60;
@@ -17,7 +17,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function StudioPage() {
-  const { about, process, sections, youtube, clients, testimonials, contact } = await getContent();
+  const { about, process, sections, youtube, clients, testimonials, contact, works } = await getContent();
   const videos = youtube.videos.flatMap((video) => {
     const id = extractYouTubeId(video.youtubeId);
     return id ? [{ ...video, id }] : [];
@@ -30,7 +30,9 @@ export default async function StudioPage() {
           <p className="eyebrow">Stüdyo · {contact.location.split(',')[0]}</p>
           <h1>{about.title}</h1>
           <p>{about.description}</p>
-          <Link className="text-link" href="/hizmetler">Neler yapıyoruz? <Icon name="arrowUpRight" size={18} /></Link>
+          <SmartLink className="text-link" href={siteHref(about.ctaHref)}>
+            {about.ctaLabel || 'Neler yapıyoruz?'} <Icon name="arrowUpRight" size={18} />
+          </SmartLink>
         </div>
         {about.image ? (
           <img className="studio-intro__image" src={about.image} alt="" width={720} height={640} decoding="async" />
@@ -63,9 +65,13 @@ export default async function StudioPage() {
         <section className="container section studio-clients" id="referanslar">
           <h2>Birlikte çalıştığımız markalar</h2>
           <ul className="tag-list">
-            {clients.items.map(({ name, url }, index) => (
-              <li key={index}>{url ? <SmartLink href={url}>{name} <Icon name="arrowUpRight" size={14} /></SmartLink> : name}</li>
-            ))}
+            {clients.items.map(({ name, url }, index) => {
+              const matches = works.items.flatMap((work, workIndex) =>
+                slugify(work.title) === slugify(name) ? [workSlug(work, workIndex, works.items)] : []
+              );
+              const href = url || (matches.length === 1 ? `/calismalar/${matches[0]}` : '');
+              return <li key={index}>{href ? <SmartLink href={href}>{name} <Icon name="arrowUpRight" size={14} /></SmartLink> : name}</li>;
+            })}
           </ul>
         </section>
       ) : null}
@@ -84,7 +90,7 @@ export default async function StudioPage() {
       {sections.showYoutube && youtube.channelUrl ? (
         <section className="container section studio-video">
           <div>
-            <p className="eyebrow">YouTube</p>
+            <p className="eyebrow">{youtube.handle || 'YouTube'}</p>
             <h2>{youtube.title}</h2>
             <p>{youtube.description}</p>
             <SmartLink href={youtube.channelUrl} className="text-link">{youtube.ctaLabel} <Icon name="arrowUpRight" size={18} /></SmartLink>

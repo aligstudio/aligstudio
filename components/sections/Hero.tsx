@@ -24,7 +24,7 @@ export function Hero({ hero }: { hero: SiteContent['hero'] }) {
           <SmartLink href={siteHref(hero.primaryCta.href)} className="btn btn--accent">
             {hero.primaryCta.label} <Icon name="arrowUpRight" size={18} />
           </SmartLink>
-          <SmartLink href={hero.secondaryCta.href} className="text-link">
+          <SmartLink href={siteHref(hero.secondaryCta.href)} className="text-link">
             {hero.secondaryCta.label} <Icon name="arrowRight" size={18} />
           </SmartLink>
         </div>

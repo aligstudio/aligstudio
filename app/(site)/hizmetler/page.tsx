@@ -5,8 +5,6 @@ import { Icon } from '@/components/icons';
 import { getContent } from '@/lib/content';
 import { pageMetadata } from '@/lib/metadata';
 import { serviceEntries } from '@/lib/services';
-import { siteHref } from '@/lib/site-navigation';
-import { SmartLink } from '@/components/SmartLink';
 
 export const dynamic = 'force-static';
 export const revalidate = 60;
@@ -40,15 +38,8 @@ export default async function ServicesPage() {
             </article>
           ))}
         </div>
-        {services.calloutText && services.calloutCtaHref ? (
-          <p className="service-catalog__prompt">{services.calloutText}{' '}
-            <SmartLink className="text-link" href={siteHref(services.calloutCtaHref)}>
-              {services.calloutCtaLabel} <Icon name="arrowUpRight" size={16} />
-            </SmartLink>
-          </p>
-        ) : null}
       </section>
-      <ProjectCallout contact={contact} />
+      <ProjectCallout contact={contact} callout={services} />
     </main>
   );
 }

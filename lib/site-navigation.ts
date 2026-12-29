@@ -14,6 +14,9 @@ export function siteHref(href: string) {
   }
 }
 
-export function siteNavigation(nav: SiteContent['nav']) {
-  return nav.map(({ label, href }) => ({ label, href: siteHref(href) }));
+export function siteNavigation({ nav, sections, faq }: Pick<SiteContent, 'nav' | 'sections' | 'faq'>) {
+  const hasFaq = sections.showFaq && faq.items.some(({ question, answer }) => question.trim() && answer.trim());
+  return nav
+    .map(({ label, href }) => ({ label, href: siteHref(href) }))
+    .filter(({ href }) => hasFaq || href !== '/iletisim#sss');
 }

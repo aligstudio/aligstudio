@@ -53,6 +53,19 @@ export type ThemePreset = {
 
 export const THEME_PRESETS: ThemePreset[] = [
   {
+    id: 'alig-ivory',
+    name: 'ALIG Kobalt',
+    subtitle: 'Kırık beyaz zemin ve kobalt vurgu',
+    colors: {
+      bg: '#F8F6EE',
+      bgElevated: '#E9EDF8',
+      ink: '#121821',
+      muted: '#4A505E',
+      accent: '#2A4FDB',
+      accentSoft: '#DEE7FF'
+    }
+  },
+  {
     id: 'obsidian-acid',
     name: 'Obsidian Acid',
     subtitle: 'Koyu zemin ve camgöbeği',
@@ -144,12 +157,7 @@ const socialOptions = [
 
 const ctaFields: AdminField[] = [
   { key: 'label', label: 'Buton yazısı', kind: 'text', width: 'half' },
-  { key: 'href', label: 'Bağlantı', kind: 'text', width: 'half', placeholder: '#iletisim' }
-];
-
-const statFields: AdminField[] = [
-  { key: 'value', label: 'Değer', kind: 'text', width: 'half', placeholder: '50+' },
-  { key: 'label', label: 'Etiket', kind: 'text', width: 'half', placeholder: 'proje' }
+  { key: 'href', label: 'Bağlantı', kind: 'text', width: 'half', placeholder: '/iletisim' }
 ];
 
 export const ADMIN_TABS: AdminTab[] = [
@@ -272,7 +280,7 @@ export const ADMIN_TABS: AdminTab[] = [
     label: 'Menü & Bölümler',
     icon: 'layers',
     title: 'Üst Menü ve Bölüm Görünürlüğü',
-    description: 'Menü linklerini, sağ üst butonu ve ana sayfadaki bölümlerin açık/kapalı durumunu yönet.',
+    description: 'Menü bağlantılarını, teklif butonlarını ve sayfalardaki bölümlerin görünürlüğünü yönet.',
     groups: [
       {
         title: 'Üst Menü & Başlık Butonu',
@@ -290,14 +298,7 @@ export const ADMIN_TABS: AdminTab[] = [
             label: 'Sağ üst buton bağlantısı',
             kind: 'text',
             width: 'half',
-            placeholder: '/#iletisim'
-          },
-          {
-            key: 'header.mobileTitle',
-            label: 'Mobil menü üst etiketi',
-            kind: 'text',
-            width: 'half',
-            placeholder: 'Menü'
+            placeholder: '/iletisim'
           },
           {
             key: 'header.mobileCtaLabel',
@@ -312,7 +313,7 @@ export const ADMIN_TABS: AdminTab[] = [
             kind: 'list',
             itemLabel: 'label',
             addLabel: 'Menü öğesi ekle',
-            newItem: { label: 'Yeni sayfa', href: '/#iletisim' },
+            newItem: { label: 'Yeni sayfa', href: '/iletisim' },
             fields: [
               { key: 'label', label: 'Görünen ad', kind: 'text', width: 'half' },
               { key: 'href', label: 'Bağlantı', kind: 'text', width: 'half' }
@@ -321,66 +322,60 @@ export const ADMIN_TABS: AdminTab[] = [
         ]
       },
       {
-        title: 'Ana Sayfa Bölüm Görünürlüğü',
-        description: 'Ana sayfada görünmesini istemediğin bölümleri tek tıkla gizleyebilirsin.',
+        title: 'Sayfalardaki Bölümler',
+        description: 'Her seçenek, etiketinde belirtilen sayfadaki bölümü açar veya kapatır.',
         fields: [
           {
-            key: 'sections.showMarquee',
-            label: 'Hizmet şeridini göster',
-            kind: 'toggle',
-            width: 'half'
-          },
-          {
             key: 'sections.showClients',
-            label: 'Markalar / müşteriler şeridini göster',
+            label: 'Stüdyo · Çalışılan markalar',
             kind: 'toggle',
             width: 'half'
           },
           {
             key: 'sections.showServices',
-            label: 'Hizmetler bölümünü göster',
+            label: 'Ana sayfa · Hizmetler',
             kind: 'toggle',
             width: 'half'
           },
           {
             key: 'sections.showWorks',
-            label: 'Seçili çalışmalar bölümünü göster',
+            label: 'Ana sayfa · Seçili çalışmalar',
             kind: 'toggle',
             width: 'half'
           },
           {
             key: 'sections.showAbout',
-            label: 'Stüdyo / hakkımızda bölümünü göster',
+            label: 'Ana sayfa · Stüdyo tanıtımı',
             kind: 'toggle',
             width: 'half'
           },
           {
             key: 'sections.showProcess',
-            label: 'Çalışma süreci bölümünü göster',
+            label: 'Stüdyo · Çalışma süreci',
             kind: 'toggle',
             width: 'half'
           },
           {
             key: 'sections.showYoutube',
-            label: 'YouTube bölümünü göster',
+            label: 'Stüdyo · YouTube',
             kind: 'toggle',
             width: 'half'
           },
           {
             key: 'sections.showTestimonials',
-            label: 'Referanslar bölümünü göster',
+            label: 'Stüdyo · Müşteri yorumları',
             kind: 'toggle',
             width: 'half'
           },
           {
             key: 'sections.showFaq',
-            label: 'Sıkça sorulan sorular (SSS) bölümünü göster',
+            label: 'İletişim · Sıkça sorulan sorular',
             kind: 'toggle',
             width: 'half'
           },
           {
             key: 'sections.showContact',
-            label: 'İletişim & brief bölümünü göster',
+            label: 'Ana sayfa · Teklif çağrısı',
             kind: 'toggle',
             width: 'half'
           }
@@ -390,13 +385,13 @@ export const ADMIN_TABS: AdminTab[] = [
   },
   {
     id: 'home',
-    label: 'Hero & Markalar',
+    label: 'Ana Sayfa & Markalar',
     icon: 'layout',
-    title: 'Hero, Showreel Vitrini ve Markalar',
-    description: 'Ziyaretçinin ilk gördüğü ekran, sağ vitrin kartı, kayan şerit ve referans markalar.',
+    title: 'Ana Sayfa Açılışı ve Çalışılan Markalar',
+    description: 'Ana sayfa başlığı, kapak görseli, teklif bağlantıları ve Stüdyo sayfasındaki marka listesi.',
     groups: [
       {
-        title: 'Hero Sol Alan (Ana Başlık & Butonlar)',
+        title: 'Açılış Başlığı ve Bağlantıları',
         description: 'Ana mesaj, kontenjan durumu ve eylem butonları.',
         fields: [
           { key: 'hero.eyebrow', label: 'Üst etiket', kind: 'text', width: 'half' },
@@ -406,7 +401,7 @@ export const ADMIN_TABS: AdminTab[] = [
             key: 'hero.titleAccent',
             label: 'Başlık (vurgulu satır)',
             kind: 'text',
-            hint: 'Serif italik ve vurgu rengiyle gösterilir.'
+            hint: 'Başlığın ikinci satırında vurgu rengiyle gösterilir.'
           },
           { key: 'hero.description', label: 'Açıklama', kind: 'textarea', rows: 3 },
           {
@@ -427,62 +422,31 @@ export const ADMIN_TABS: AdminTab[] = [
             kind: 'strings',
             addLabel: 'Etiket ekle',
             hint: 'Varsayılan sosyal medya paylaşım görselinde gösterilir.'
-          },
-          {
-            key: 'hero.stats',
-            label: 'Hero istatistikleri',
-            kind: 'list',
-            itemLabel: 'label',
-            addLabel: 'İstatistik ekle',
-            newItem: { value: '00+', label: 'yeni metrik' },
-            fields: statFields
           }
         ]
       },
       {
         title: 'Ana sayfa kapak görseli',
-        description: 'Kapak görseli, açıklaması ve isteğe bağlı video bağlantısı.',
+        description: 'Açılışta görünen görsel ve isteğe bağlı video bağlantısı.',
         fields: [
-          {
-            key: 'hero.showcase.subtitle',
-            label: 'Vitrin alt satırı',
-            kind: 'text',
-            width: 'half'
-          },
-          {
-            key: 'hero.showcase.title',
-            label: 'Vitrin başlığı',
-            kind: 'text'
-          },
           {
             key: 'hero.showcase.videoUrl',
             label: 'Showreel YouTube bağlantısı veya ID (opsiyonel)',
             kind: 'text',
-            hint: 'Doldurursan vitrinde Showreel oynatıcı butonu aktif olur.'
+            hint: 'Doldurursan kapakta videoyu açan bir düğme görünür.'
           },
           {
             key: 'hero.showcase.image',
             label: 'Vitrin özel kapak görseli (opsiyonel)',
             kind: 'image',
-            hint: 'Boş bırakırsan interaktif 4 disiplin bento vitrini gösterilir.'
+            hint: 'Boş bırakırsan varsayılan kobalt kurdele görseli gösterilir.'
           }
         ]
       },
       {
-        title: 'Hizmet Şeridi ve Markalar',
-        description: 'Hizmet şeridindeki kelimeler ve referanslar bölümünde yer alan markalar.',
+        title: 'Stüdyo Sayfasındaki Markalar',
+        description: 'Stüdyo sayfasında görünen marka adlarını ve bağlantılarını düzenle.',
         fields: [
-          {
-            key: 'marquee',
-            label: 'Hizmet şeridi kelimeleri',
-            kind: 'strings',
-            addLabel: 'Kelime ekle'
-          },
-          {
-            key: 'clients.eyebrow',
-            label: 'Markalar bölümü başlığı',
-            kind: 'text'
-          },
           {
             key: 'clients.items',
             label: 'Markalar / Müşteriler',
@@ -492,7 +456,6 @@ export const ADMIN_TABS: AdminTab[] = [
             newItem: { name: 'Yeni Marka', category: 'Dijital Kampanya', url: '' },
             fields: [
               { key: 'name', label: 'Marka adı', kind: 'text', width: 'half' },
-              { key: 'category', label: 'Alan / yapılan iş', kind: 'text', width: 'half' },
               {
                 key: 'url',
                 label: 'Bağlantı (opsiyonel)',
@@ -515,10 +478,9 @@ export const ADMIN_TABS: AdminTab[] = [
       {
         title: 'Bölüm Başlığı & Alt Çağrı Kutusu',
         fields: [
-          { key: 'services.eyebrow', label: 'Üst etiket', kind: 'text', width: 'half' },
           {
             key: 'services.allLinkLabel',
-            label: 'Sağ üst bağlantı yazısı',
+            label: 'Ana sayfadaki liste bağlantısı',
             kind: 'text',
             width: 'half',
             placeholder: 'Tüm hizmetler'
@@ -576,7 +538,7 @@ export const ADMIN_TABS: AdminTab[] = [
                 label: 'Hizmet detayı',
                 kind: 'textarea',
                 rows: 5,
-                hint: 'Yalnızca Hizmetler sayfasında görünür. Paragrafları boş satırla ayır.'
+                hint: 'Hizmetin kendi sayfasında görünür. Paragrafları boş satırla ayır.'
               },
               { key: 'tags', label: 'Kapsam etiketleri', kind: 'strings', addLabel: 'Etiket ekle' }
             ]
@@ -595,7 +557,6 @@ export const ADMIN_TABS: AdminTab[] = [
       {
         title: 'Bölüm Başlığı & Çağrı Kutusu',
         fields: [
-          { key: 'works.eyebrow', label: 'Üst etiket', kind: 'text', width: 'half' },
           {
             key: 'works.allLinkLabel',
             label: 'Sağ üst bağlantı yazısı',
@@ -603,10 +564,10 @@ export const ADMIN_TABS: AdminTab[] = [
             width: 'half',
             placeholder: 'Tüm çalışmalar'
           },
-          { key: 'works.title', label: 'Başlık', kind: 'text', width: 'half' },
+          { key: 'works.title', label: 'Ana sayfadaki bölüm başlığı', kind: 'text', width: 'half' },
           {
             key: 'works.filterAllLabel',
-            label: 'Filtre "Tümü" butonu yazısı',
+            label: 'Kategori filtresindeki "Tümü" yazısı',
             kind: 'text',
             width: 'half'
           },
@@ -692,8 +653,6 @@ export const ADMIN_TABS: AdminTab[] = [
             kind: 'text',
             width: 'half'
           },
-          { key: 'works.labels.year', label: 'Yıl etiketi', kind: 'text', width: 'half' },
-          { key: 'works.labels.category', label: 'Kategori etiketi', kind: 'text', width: 'half' },
           { key: 'works.labels.scope', label: 'Kapsam etiketi', kind: 'text', width: 'half' },
           {
             key: 'works.labels.visitProject',
@@ -704,12 +663,6 @@ export const ADMIN_TABS: AdminTab[] = [
           {
             key: 'works.labels.nextWork',
             label: 'Sıradaki çalışma etiketi',
-            kind: 'text',
-            width: 'half'
-          },
-          {
-            key: 'works.labels.similarPrompt',
-            label: 'Benzer iş sorusu',
             kind: 'text',
             width: 'half'
           },
@@ -728,29 +681,14 @@ export const ADMIN_TABS: AdminTab[] = [
     label: 'Stüdyo & Süreç',
     icon: 'user',
     title: 'Stüdyo ve Çalışma Süreci',
-    description: 'Stüdyo tanıtımı, görsel açıklaması, istatistikler ve çalışma adımları.',
+    description: 'Stüdyo tanıtımı, görseli, hizmet bağlantısı ve çalışma adımları.',
     groups: [
       {
         title: 'Hakkımızda (Stüdyo)',
         fields: [
-          { key: 'about.eyebrow', label: 'Üst etiket', kind: 'text', width: 'half' },
           { key: 'about.title', label: 'Başlık', kind: 'text' },
           { key: 'about.description', label: 'Açıklama', kind: 'textarea', rows: 4 },
           { key: 'about.image', label: 'Stüdyo görseli', kind: 'image' },
-          {
-            key: 'about.badgeTop',
-            label: 'Görsel açıklaması sol metin',
-            kind: 'text',
-            width: 'half',
-            placeholder: 'STUDIO / MUĞLA'
-          },
-          {
-            key: 'about.badgeBottom',
-            label: 'Görsel açıklaması sağ metin',
-            kind: 'text',
-            width: 'half',
-            placeholder: 'İçerik • Prodüksiyon • Yazılım'
-          },
           {
             key: 'about.ctaLabel',
             label: 'Stüdyo buton yazısı',
@@ -762,21 +700,6 @@ export const ADMIN_TABS: AdminTab[] = [
             label: 'Stüdyo buton bağlantısı',
             kind: 'text',
             width: 'half'
-          },
-          {
-            key: 'about.points',
-            label: 'Öne çıkan maddeler',
-            kind: 'strings',
-            addLabel: 'Madde ekle'
-          },
-          {
-            key: 'about.stats',
-            label: 'Stüdyo istatistikleri',
-            kind: 'list',
-            itemLabel: 'label',
-            addLabel: 'İstatistik ekle',
-            newItem: { value: '00', label: 'yeni metrik' },
-            fields: statFields
           }
         ]
       },
@@ -784,7 +707,6 @@ export const ADMIN_TABS: AdminTab[] = [
         title: 'Süreç Adımları',
         description: 'Keşif, strateji, üretim ve yayın adımları.',
         fields: [
-          { key: 'process.eyebrow', label: 'Üst etiket', kind: 'text', width: 'half' },
           { key: 'process.title', label: 'Başlık', kind: 'text', width: 'half' },
           { key: 'process.description', label: 'Açıklama', kind: 'textarea', rows: 2 },
           {
@@ -808,24 +730,22 @@ export const ADMIN_TABS: AdminTab[] = [
     label: 'YouTube',
     icon: 'play',
     title: 'YouTube Bölümü',
-    description: 'Kanal bilgileri, buton yazısı ve öne çıkan videolar.',
+    description: 'Stüdyo sayfasındaki kanal bağlantısı ve öne çıkan videolar.',
     groups: [
       {
         title: 'Kanal Bilgileri',
         fields: [
-          { key: 'youtube.eyebrow', label: 'Üst etiket', kind: 'text', width: 'half' },
           { key: 'youtube.ctaLabel', label: 'Buton yazısı', kind: 'text', width: 'half' },
           { key: 'youtube.title', label: 'Başlık', kind: 'text' },
           { key: 'youtube.description', label: 'Açıklama', kind: 'textarea', rows: 3 },
           { key: 'youtube.channelUrl', label: 'Kanal bağlantısı', kind: 'text' },
-          { key: 'youtube.handle', label: 'Kanal kullanıcı adı (@)', kind: 'text', width: 'half' },
-          { key: 'youtube.subscribers', label: 'Kanal alt bilgisi', kind: 'text', width: 'half' }
+          { key: 'youtube.handle', label: 'Kanal kullanıcı adı (@)', kind: 'text', width: 'half' }
         ]
       },
       {
         title: 'Videolar',
         description:
-          'YouTube video bağlantısını (https://...) veya 11 haneli video kimliğini (ID) yapıştırırsan gerçek kapak görseli otomatik yüklenir.',
+          'Geçerli bir YouTube bağlantısı veya video kimliği olan videolar Stüdyo sayfasında listelenir.',
         fields: [
           {
             key: 'youtube.videos',
@@ -855,12 +775,11 @@ export const ADMIN_TABS: AdminTab[] = [
     label: 'Referans & SSS',
     icon: 'quote',
     title: 'Referanslar ve Sıkça Sorulan Sorular',
-    description: 'Müşteri yorumları ve akordeon SSS (FAQ) bölümü.',
+    description: 'Stüdyo sayfasındaki müşteri yorumları ve İletişim sayfasındaki sık sorulan sorular.',
     groups: [
       {
         title: 'Referanslar (Müşteri Yorumları)',
         fields: [
-          { key: 'testimonials.eyebrow', label: 'Üst etiket', kind: 'text', width: 'half' },
           { key: 'testimonials.title', label: 'Başlık', kind: 'text' },
           {
             key: 'testimonials.items',
@@ -881,7 +800,6 @@ export const ADMIN_TABS: AdminTab[] = [
         title: 'Sıkça Sorulan Sorular (SSS / FAQ)',
         description: 'Google arama sonuçları için otomatik FAQ şeması da üretir.',
         fields: [
-          { key: 'faq.eyebrow', label: 'Üst etiket', kind: 'text', width: 'half' },
           { key: 'faq.title', label: 'Başlık', kind: 'text', width: 'half' },
           { key: 'faq.description', label: 'Açıklama', kind: 'textarea', rows: 2 },
           {
@@ -910,13 +828,6 @@ export const ADMIN_TABS: AdminTab[] = [
       {
         title: 'İletişim Bilgileri',
         fields: [
-          { key: 'contact.eyebrow', label: 'Üst etiket', kind: 'text', width: 'half' },
-          {
-            key: 'contact.responseBadge',
-            label: 'Dönüş süresi rozeti',
-            kind: 'text',
-            width: 'half'
-          },
           { key: 'contact.title', label: 'Başlık', kind: 'text' },
           { key: 'contact.description', label: 'Açıklama', kind: 'textarea', rows: 3 },
           { key: 'contact.email', label: 'E-posta', kind: 'text', width: 'half' },
@@ -1063,18 +974,12 @@ export const ADMIN_TABS: AdminTab[] = [
     label: 'Footer & 404',
     icon: 'globe',
     title: 'Footer ve Sistem Sayfaları',
-    description: 'Alt bilgi (Footer) sütun başlıkları, durum rozeti, imza ve 404 sayfası metinleri.',
+    description: 'Alt bilgi sütun başlıkları, imza bilgileri ve 404 sayfası metinleri.',
     groups: [
       {
         title: 'Footer (Alt Bilgi)',
         fields: [
           { key: 'footer.note', label: 'Stüdyo açıklaması', kind: 'textarea', rows: 3 },
-          {
-            key: 'footer.statusText',
-            label: 'Yeşil durum rozeti yazısı',
-            kind: 'text',
-            width: 'half'
-          },
           { key: 'footer.copyright', label: 'Telif satırı', kind: 'text', width: 'half' },
           { key: 'footer.menuTitle', label: '1. sütun başlığı (Menü)', kind: 'text', width: 'half' },
           {
@@ -1089,7 +994,6 @@ export const ADMIN_TABS: AdminTab[] = [
             kind: 'text',
             width: 'half'
           },
-          { key: 'footer.signatureText', label: 'Alt imza ön eki', kind: 'text', width: 'half' },
           {
             key: 'footer.backToTopLabel',
             label: 'Yukarı çık butonu yazısı',

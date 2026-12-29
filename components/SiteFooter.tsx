@@ -6,7 +6,7 @@ import { Icon } from './icons';
 import { SmartLink } from './SmartLink';
 
 export function SiteFooter({ content }: { content: SiteContent }) {
-  const { brand, footer, nav, contact, social } = content;
+  const { brand, footer, contact, social } = content;
   const socialLinks = social.filter((item) => item.url);
 
   return (
@@ -20,7 +20,7 @@ export function SiteFooter({ content }: { content: SiteContent }) {
 
           <nav className="site-footer__column" aria-label="Alt menü">
             <h2>{footer.menuTitle || 'Menü'}</h2>
-            {siteNavigation(nav).map(({ href, label }, index) => (
+            {siteNavigation(content).map(({ href, label }, index) => (
               <SmartLink key={`${href}-${index}`} href={href}>{label}</SmartLink>
             ))}
           </nav>

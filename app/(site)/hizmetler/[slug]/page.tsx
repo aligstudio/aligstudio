@@ -53,7 +53,7 @@ export default async function ServiceDetailPage({ params }: Props) {
           <section className="container section case-story" aria-labelledby="service-scope">
             <h2 id="service-scope">Hizmet kapsamı</h2>
             <div className="case-story__content">
-              {service.details ? <p>{service.details}</p> : null}
+              {service.details?.split(/\r?\n(?:[ \t]*\r?\n)+/).map((paragraph, index) => <p key={index}>{paragraph}</p>)}
               {service.tags.length ? <ul className="tag-list">{service.tags.map((tag, index) => <li key={index}>{tag}</li>)}</ul> : null}
             </div>
           </section>

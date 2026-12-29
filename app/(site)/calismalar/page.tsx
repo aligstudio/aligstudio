@@ -25,7 +25,7 @@ export default async function WorksPage() {
       <section className="container section section--catalog" aria-label="Projeler">
         <WorksExplorer items={works.items} filterAllLabel={works.filterAllLabel} />
       </section>
-      <ProjectCallout contact={contact} />
+      <ProjectCallout contact={contact} callout={works} />
     </main>
   );
 }

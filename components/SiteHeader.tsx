@@ -7,7 +7,7 @@ export function SiteHeader({ content }: { content: SiteContent }) {
   return (
     <SiteHeaderClient
       brand={content.brand}
-      nav={siteNavigation(content.nav)}
+      nav={siteNavigation(content)}
       header={{ ...content.header, ctaHref: siteHref(content.header.ctaHref) }}
       contact={{ email, whatsapp }}
     />

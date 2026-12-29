@@ -184,7 +184,7 @@
   },
   "works": {
     "eyebrow": "02 — Seçili işler",
-    "title": "Yayında olan işler.",
+    "title": "Seçili işler.",
     "description": "Markalar için kurduğumuz sistemler, ürettiğimiz içerikler ve geliştirdiğimiz dijital deneyimlerden bir seçki.",
     "allLinkLabel": "Tüm çalışmalar",
     "filterAllLabel": "Tümü",
@@ -200,7 +200,7 @@
       "visitProject": "Projeyi gör",
       "comingSoon": "Vaka çalışması yakında.",
       "similarPrompt": "Benzer bir iş mi?",
-      "similarCta": "Konuşalım",
+      "similarCta": "Benzer bir proje konuşalım",
       "nextWork": "Sıradaki çalışma"
     },
     "items": [
