@@ -16,7 +16,7 @@ export function Hero({ hero }: { hero: SiteContent['hero'] }) {
       <div className="hero__copy">
         {hero.eyebrow ? <p className="eyebrow hero__eyebrow">{hero.eyebrow}</p> : null}
         <h1 id="hero-title">
-          {hero.title}
+          <span>{hero.title}</span>
           {hero.titleAccent ? <> <em>{hero.titleAccent}</em></> : null}
         </h1>
         <p className="hero__description">{hero.description}</p>
@@ -36,7 +36,7 @@ export function Hero({ hero }: { hero: SiteContent['hero'] }) {
             <img src={customImage} width={1360} height={1020} alt="" fetchPriority="high" decoding="async" />
           ) : (
             <Image
-              src="/alig-ribbon.webp"
+              src="/alig-optical.webp"
               alt=""
               fill
               sizes="(max-width: 760px) 92vw, (max-width: 1400px) 51vw, 734px"
@@ -45,7 +45,7 @@ export function Hero({ hero }: { hero: SiteContent['hero'] }) {
             />
           )}
           {videoHref ? (
-            <SmartLink href={videoHref} className="btn btn--paper hero__showreel">
+            <SmartLink href={videoHref} className="btn hero__showreel">
               <Icon name="play" size={15} /> Showreel izle
             </SmartLink>
           ) : null}

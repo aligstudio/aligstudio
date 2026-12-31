@@ -439,7 +439,7 @@ export const ADMIN_TABS: AdminTab[] = [
             key: 'hero.showcase.image',
             label: 'Vitrin özel kapak görseli (opsiyonel)',
             kind: 'image',
-            hint: 'Boş bırakırsan varsayılan kobalt kurdele görseli gösterilir.'
+            hint: 'Boş bırakırsan varsayılan kobalt cam görseli gösterilir.'
           }
         ]
       },

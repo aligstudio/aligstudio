@@ -89,7 +89,14 @@ export function SiteHeaderClient({
         </button>
       </div>
 
-      <div id="mobile-navigation" ref={menuRef} className="mobile-menu" hidden={!open}>
+      <div
+        id="mobile-navigation"
+        ref={menuRef}
+        className="mobile-menu"
+        data-open={open ? '' : undefined}
+        aria-hidden={!open}
+        inert={!open}
+      >
         <nav className="container" aria-label="Mobil menü">
           {nav.map(({ label, href }, index) => (
             <SmartLink

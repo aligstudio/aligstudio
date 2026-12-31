@@ -11,7 +11,7 @@ export function ProjectCallout({ contact, showFaq = false, callout }: {
 }) {
   return (
     <section className="project-callout" id="iletisim" aria-labelledby="project-callout-title">
-      <div className="container project-callout__inner">
+      <div className="container project-callout__inner" data-reveal>
         <div>
           <h2 id="project-callout-title">Bir fikrin mi var?</h2>
           <p>{callout?.calloutText || 'İhtiyacını anlat, birlikte nasıl hayata geçireceğimizi konuşalım.'}</p>

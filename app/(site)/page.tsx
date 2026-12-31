@@ -23,7 +23,7 @@ export default async function HomePage() {
 
       {sections.showWorks && featured.length ? (
         <section className="container section section--works" id="calismalar" aria-labelledby="selected-work">
-          <header className="section-heading" id="referanslar">
+          <header className="section-heading" id="referanslar" data-reveal>
             <h2 id="selected-work">
               {workHeading.endsWith('.') ? <>{workHeading.slice(0, -1)}<span className="blue">.</span></> : workHeading}
             </h2>
@@ -43,7 +43,7 @@ export default async function HomePage() {
       {sections.showServices && offerings.length ? (
         <section className="section section--tinted" id="hizmetler" aria-labelledby="home-services">
           <div className="container service-split">
-            <header>
+            <header data-reveal>
               <p className="eyebrow">Hizmetler</p>
               <h2 id="home-services">{services.title}</h2>
               <p>{services.description}</p>
@@ -53,7 +53,7 @@ export default async function HomePage() {
             </header>
             <ul className="service-links">
               {offerings.map(({ service, id }) => (
-                <li key={id}>
+                <li key={id} data-reveal>
                   <Link href={`/hizmetler/${id}`}>
                     <Icon name={service.icon} size={21} />
                     <span>{service.title}</span>
@@ -68,11 +68,11 @@ export default async function HomePage() {
 
       {sections.showAbout ? (
         <section className="container section studio-teaser" id="studyo" aria-labelledby="studio-teaser-title">
-          <div id="surec">
+          <div id="surec" data-reveal>
             <p className="eyebrow">Stüdyo · {contact.location.split(',')[0]}</p>
             <h2 id="studio-teaser-title">{about.title}</h2>
           </div>
-          <div className="studio-teaser__body">
+          <div className="studio-teaser__body" data-reveal>
             <p>{about.description}</p>
             <Link href="/studyo" className="text-link">
               Stüdyoyu tanı <Icon name="arrowUpRight" size={18} />
