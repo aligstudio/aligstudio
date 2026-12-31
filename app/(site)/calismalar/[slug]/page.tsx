@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import { SiteLink } from '@/components/SiteLink';
 import { notFound } from 'next/navigation';
 import { Icon } from '@/components/icons';
 import { WorkCover, workCoverSource } from '@/components/WorkCover';
@@ -51,9 +51,9 @@ export default async function WorkDetailPage({ params }: Props) {
     <main id="main" tabIndex={-1}>
       <article>
         <header className="container page-intro case-intro">
-          <Link href="/calismalar" className="back-link">
+          <SiteLink href="/calismalar" className="back-link">
             <Icon name="chevronLeft" size={17} /> {labels.backToWorks}
-          </Link>
+          </SiteLink>
           <p className="eyebrow">{[item.category, item.year].filter(Boolean).join(' · ')}</p>
           <h1>{item.title}</h1>
           <p>{item.description}</p>
@@ -74,9 +74,9 @@ export default async function WorkDetailPage({ params }: Props) {
             {external ? (
               <SmartLink href={external} className="text-link">{labels.visitProject} <Icon name="arrowUpRight" size={18} /></SmartLink>
             ) : null}
-            <Link href={`/iletisim?ornek=${encodeURIComponent(slug)}`} className="btn btn--accent">
+            <SiteLink href={`/iletisim?ornek=${encodeURIComponent(slug)}`} className="btn btn--accent">
               {labels.similarCta || 'Benzer bir proje konuşalım'} <Icon name="arrowUpRight" size={18} />
-            </Link>
+            </SiteLink>
           </div>
         </section>
 
@@ -84,11 +84,11 @@ export default async function WorkDetailPage({ params }: Props) {
           <section className="section section--tinted case-next">
             <div className="container">
               <p className="eyebrow">{labels.nextWork}</p>
-              <Link href={`/calismalar/${nextSlug}`}>
+              <SiteLink href={`/calismalar/${nextSlug}`}>
                 <WorkCover item={next} slug={nextSlug} sizes="(max-width: 620px) 92vw, 260px" />
                 <h2>{next.title}</h2>
                 <Icon name="arrowUpRight" size={30} />
-              </Link>
+              </SiteLink>
             </div>
           </section>
         ) : null}

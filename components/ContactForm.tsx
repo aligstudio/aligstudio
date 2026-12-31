@@ -1,6 +1,6 @@
 'use client';
 
-import Link from 'next/link';
+import { SiteLink } from './SiteLink';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import type { SiteContent } from '@/lib/types';
 import { Icon } from './icons';
@@ -226,7 +226,7 @@ export function ContactForm({ contact, initialTopic = '' }: {
         <p>
           {contact.privacyNote ||
             'Bilgilerin yalnızca sana dönüş yapmak için kullanılır.'}{' '}
-          <Link href="/kvkk">KVKK Aydınlatma Metni</Link>
+          <SiteLink href="/kvkk">KVKK Aydınlatma Metni</SiteLink>
         </p>
       </div>
     </form>

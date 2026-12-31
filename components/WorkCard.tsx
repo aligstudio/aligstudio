@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import { SiteLink } from './SiteLink';
 import type { WorkItem } from '@/lib/types';
 import { Icon } from './icons';
 import { WorkCover } from './WorkCover';
@@ -9,7 +9,7 @@ export function WorkCard({ item, slug, heading: Heading = 'h2' }: {
   heading?: 'h2' | 'h3';
 }) {
   return (
-    <Link href={`/calismalar/${slug}`} className="work-card" data-reveal>
+    <SiteLink href={`/calismalar/${slug}`} className="work-card" data-reveal>
       <WorkCover item={item} slug={slug} />
       <div className="work-card__body">
         <p className="work-card__meta eyebrow">
@@ -18,6 +18,6 @@ export function WorkCard({ item, slug, heading: Heading = 'h2' }: {
         <Heading>{item.title}</Heading>
         <span className="work-card__arrow" aria-hidden="true"><Icon name="arrowUpRight" size={22} /></span>
       </div>
-    </Link>
+    </SiteLink>
   );
 }

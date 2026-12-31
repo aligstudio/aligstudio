@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import { SiteLink } from './SiteLink';
 import type { ReactNode } from 'react';
 import { safeHref } from '@/lib/utils';
 
@@ -39,8 +39,8 @@ export function SmartLink({
   }
 
   return (
-    <Link href={target} className={className} aria-label={ariaLabel} aria-current={ariaCurrent} onClick={onClick}>
+    <SiteLink href={target} className={className} aria-label={ariaLabel} aria-current={ariaCurrent} onClick={onClick}>
       {children}
-    </Link>
+    </SiteLink>
   );
 }

@@ -1,6 +1,6 @@
 'use client';
 
-import Link from 'next/link';
+import { SiteLink } from './SiteLink';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
@@ -53,7 +53,7 @@ export function CookieConsent() {
           <strong>Yalnızca zorunlu çerezler</strong>
           <p>
             Takip ve reklam çerezi kullanılmaz. Ayrıntılar{' '}
-            <Link href="/gizlilik">Gizlilik &amp; Çerez Politikası</Link>&rsquo;nda.
+            <SiteLink href="/gizlilik">Gizlilik &amp; Çerez Politikası</SiteLink>&rsquo;nda.
           </p>
         </div>
         <button type="button" className="btn btn--ink cookie-bar__btn" onClick={accept}>

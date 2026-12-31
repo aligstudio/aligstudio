@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import { SiteLink } from './SiteLink';
 import type { SiteContent } from '@/lib/types';
 import { siteNavigation } from '@/lib/site-navigation';
 import { Brand } from './Brand';
@@ -46,8 +46,8 @@ export function SiteFooter({ content }: { content: SiteContent }) {
         <div className="site-footer__bottom">
           <p>{footer.copyright}</p>
           <nav aria-label="Yasal bilgiler">
-            <Link href="/kvkk">KVKK Aydınlatma Metni</Link>
-            <Link href="/gizlilik">Gizlilik ve Çerez Politikası</Link>
+            <SiteLink href="/kvkk">KVKK Aydınlatma Metni</SiteLink>
+            <SiteLink href="/gizlilik">Gizlilik ve Çerez Politikası</SiteLink>
           </nav>
           <a href="#top">{footer.backToTopLabel || 'Yukarı çık'} <Icon name="arrowUp" size={15} /></a>
         </div>

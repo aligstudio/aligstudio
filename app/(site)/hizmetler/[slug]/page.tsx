@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import { SiteLink } from '@/components/SiteLink';
 import { notFound } from 'next/navigation';
 import { Icon } from '@/components/icons';
 import { getContent } from '@/lib/content';
@@ -42,12 +42,12 @@ export default async function ServiceDetailPage({ params }: Props) {
     <main id="main" tabIndex={-1}>
       <article>
         <header className="container page-intro case-intro">
-          <Link href="/hizmetler" className="back-link"><Icon name="chevronLeft" size={17} /> Hizmetler</Link>
+          <SiteLink href="/hizmetler" className="back-link"><Icon name="chevronLeft" size={17} /> Hizmetler</SiteLink>
           <h1>{service.title}</h1>
           <p>{service.description}</p>
-          <Link href={`/iletisim?hizmet=${encodeURIComponent(slug)}`} className="btn btn--accent">
+          <SiteLink href={`/iletisim?hizmet=${encodeURIComponent(slug)}`} className="btn btn--accent">
             Bu hizmeti konuşalım <Icon name="arrowUpRight" size={18} />
-          </Link>
+          </SiteLink>
         </header>
         {service.details || service.tags.length ? (
           <section className="container section case-story" aria-labelledby="service-scope">
@@ -65,11 +65,11 @@ export default async function ServiceDetailPage({ params }: Props) {
               <ul className="service-links">
                 {other.map(({ service, id }) => (
                   <li key={id}>
-                    <Link href={`/hizmetler/${id}`}>
+                    <SiteLink href={`/hizmetler/${id}`}>
                       <Icon name={service.icon} size={21} />
                       <span>{service.title}</span>
                       <Icon name="arrowUpRight" size={20} />
-                    </Link>
+                    </SiteLink>
                   </li>
                 ))}
               </ul>

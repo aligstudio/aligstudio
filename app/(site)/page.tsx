@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import { SiteLink } from '@/components/SiteLink';
 import { Hero } from '@/components/sections/Hero';
 import { WorkCard } from '@/components/WorkCard';
 import { ProjectCallout } from '@/components/ProjectCallout';
@@ -27,9 +27,9 @@ export default async function HomePage() {
             <h2 id="selected-work">
               {workHeading.endsWith('.') ? <>{workHeading.slice(0, -1)}<span className="blue">.</span></> : workHeading}
             </h2>
-            <Link href="/calismalar" className="text-link">
+            <SiteLink href="/calismalar" className="text-link">
               {works.allLinkLabel} <Icon name="arrowUpRight" size={18} />
-            </Link>
+            </SiteLink>
           </header>
           <div className="works__grid">
             {featured.map((item, index) => {
@@ -47,18 +47,18 @@ export default async function HomePage() {
               <p className="eyebrow">Hizmetler</p>
               <h2 id="home-services">{services.title}</h2>
               <p>{services.description}</p>
-              <Link href="/hizmetler" className="text-link">
+              <SiteLink href="/hizmetler" className="text-link">
                 {services.allLinkLabel} <Icon name="arrowUpRight" size={18} />
-              </Link>
+              </SiteLink>
             </header>
             <ul className="service-links">
               {offerings.map(({ service, id }) => (
                 <li key={id} data-reveal>
-                  <Link href={`/hizmetler/${id}`}>
+                  <SiteLink href={`/hizmetler/${id}`}>
                     <Icon name={service.icon} size={21} />
                     <span>{service.title}</span>
                     <Icon name="arrowUpRight" size={20} />
-                  </Link>
+                  </SiteLink>
                 </li>
               ))}
             </ul>
@@ -74,9 +74,9 @@ export default async function HomePage() {
           </div>
           <div className="studio-teaser__body" data-reveal>
             <p>{about.description}</p>
-            <Link href="/studyo" className="text-link">
+            <SiteLink href="/studyo" className="text-link">
               Stüdyoyu tanı <Icon name="arrowUpRight" size={18} />
-            </Link>
+            </SiteLink>
           </div>
         </section>
       ) : null}

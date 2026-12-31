@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import { SiteLink } from './SiteLink';
 import type { SiteContent } from '@/lib/types';
 import { Icon } from './icons';
 
@@ -9,8 +9,8 @@ export function SiteMissingPage({ notFound }: { notFound: SiteContent['notFound'
       <h1>{notFound.title}</h1>
       <p>{notFound.description}</p>
       <div className="hero__actions">
-        <Link href="/" className="btn btn--accent">{notFound.ctaLabel} <Icon name="arrowRight" size={16} /></Link>
-        <Link href="/calismalar" className="text-link">Çalışmalara göz at <Icon name="arrowUpRight" size={16} /></Link>
+        <SiteLink href="/" className="btn btn--accent">{notFound.ctaLabel} <Icon name="arrowRight" size={16} /></SiteLink>
+        <SiteLink href="/calismalar" className="text-link">Çalışmalara göz at <Icon name="arrowUpRight" size={16} /></SiteLink>
       </div>
     </main>
   );

@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import { SiteLink } from '@/components/SiteLink';
 import { ProjectCallout } from '@/components/ProjectCallout';
 import { Icon } from '@/components/icons';
 import { getContent } from '@/lib/content';
@@ -30,11 +30,11 @@ export default async function ServicesPage() {
           {entries.map(({ service, id }) => (
             <article className="service-catalog__item" id={id} key={id} data-reveal>
               <span className="service-catalog__icon"><Icon name={service.icon} size={25} /></span>
-              <h2><Link href={`/hizmetler/${id}`}>{service.title}</Link></h2>
+              <h2><SiteLink href={`/hizmetler/${id}`}>{service.title}</SiteLink></h2>
               <p>{service.description}</p>
-              <Link href={`/hizmetler/${id}`} className="text-link" aria-label={`${service.title} hakkında`}>
+              <SiteLink href={`/hizmetler/${id}`} className="text-link" aria-label={`${service.title} hakkında`}>
                 Hizmeti incele <Icon name="arrowUpRight" size={16} />
-              </Link>
+              </SiteLink>
             </article>
           ))}
         </div>

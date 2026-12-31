@@ -12,6 +12,7 @@ export function SiteShell({ content, children }: { content: SiteContent; childre
       {children}
       <SiteFooter content={content} />
       <CookieConsent />
+      <div id="site-navigation-status" role="status" />
       <RevealObserver />
     </div>
   );
